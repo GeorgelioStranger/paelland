@@ -7,6 +7,7 @@
   <title>Cotizador Paella - Guardar, Confirmar y PDF</title>
   <!-- Eliminado HTML2Canvas y jsPDF, ahora usamos visor_ticket.js -->
   <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
   <style>
     /* Estilos del Cotizador (Dashboard Layout) */
     body {
@@ -740,6 +741,8 @@
       #panel-ventadirecta .field { flex: none !important; width: 100%; }
     }
   </style>
+  <link rel="stylesheet" href="tema.css">
+</head>
 
 <body>
   <script src="visor_ticket.js"></script>
@@ -761,39 +764,16 @@
     const userName = localStorage.getItem('user_name') || '';
 
     document.addEventListener("DOMContentLoaded", () => {
-      // Ocultar links según permisos
-      if (!userPermisos.verEstadisticas) {
-        const l = document.querySelector('a[href="/estadisticas"]');
-        if (l) l.style.display = 'none';
-      }
-      if (!userPermisos.verFinanzas) {
-        const l = document.querySelector('a[href="/finanzas"]');
-        if (l) l.style.display = 'none';
-      }
-      if (!userPermisos.verProduccion) {
-        const l = document.querySelector('a[href="/produccion"]');
-        if (l) l.style.display = 'none';
-      }
-
       // Greeting dinámico con nombre real
       const uName = document.getElementById('user-name-display');
       if (uName) {
-        const genero = userRole === 'admin' ? 'o' : 'a';
-        uName.innerText = `👋 Bienvenid${genero}, ${userName}`;
+        uName.innerText = `Hola, ${userName}`;
       }
     });
     // =================================================================
   </script>
-  <nav class="sidebar-nav">
-    <a href="/" style="text-decoration:none; font-size:32px;" title="Inicio">🥘<span class="nav-label"
-        style="color:var(--brand-black); font-size:20px;">La Paella</span></a>
-    <a href="/cotizador" class="active" title="Registrar Pedido">📝<span class="nav-label">Cotizador</span></a>
-    <a href="/admin" title="Administración">📊<span class="nav-label">Historial</span></a>
-    <a href="/estadisticas" title="Estadísticas">📈<span class="nav-label">Estadísticas</span></a>
-    <a href="/finanzas" title="Finanzas">💸<span class="nav-label">Finanzas</span></a>
-    <a href="/produccion" title="Planeación de Producción">🏭<span class="nav-label">Producción</span></a>
-    <a href="#" id="nav-usuarios" title="Usuarios" onclick="abrirGestionUsuarios(); return false;">👥<span class="nav-label">Usuarios</span></a>
-  </nav>
+  <nav class="sidebar-nav" aria-label="Menú principal"></nav>
+  <script>pintarMenu()</script>
 
   <script>
     function cerrarSesion() {
@@ -824,9 +804,9 @@
 
     <div class="tabs">
       <button class="tab active" onclick="setTab('kilo')">Venta por kilo</button>
-      <button class="tab" onclick="setTab('evento')">Eventos y reuniones</button>
-      <button class="tab" onclick="setTab('ventadirecta')">Venta directa (Local)</button>
-      <button class="tab" id="btn-editar-precios" style="display:none;" onclick="abrirPrecios()">✏️ Editar precios</button>
+      <button class="tab" onclick="setTab('evento')">Eventos</button>
+      <button class="tab" onclick="setTab('ventadirecta')">Mostrador</button>
+      <button class="tab" id="btn-editar-precios" style="display:none;" onclick="abrirPrecios()">✏️ Precios</button>
     </div>
 
     <!-- ===== PANEL KILO ===== -->
@@ -1488,10 +1468,18 @@
       }
     };
 
+    // Costo de envío: el mismo para el total, el ticket y lo que se guarda.
+    // Un 0 escrito vale 0; sin distancia no se cobra envío.
+    function envio(t) {
+      const leer = (campo, defecto) => { const v = parseFloat(document.getElementById(`${t}-${campo}`).value); return isNaN(v) ? defecto : Math.max(0, v); };
+      const dist = leer("dist", 0), km = leer("km", 10), fijo = leer("fijo", 30);
+      return { dist, km, fijo, costo: dist > 0 ? redondear(dist * km + fijo) : 0 };
+    }
+
     // ---------- KILO ----------
     function kInit() {
       const fechaInput = document.getElementById("k-fecha");
-      if (fechaInput) fechaInput.value = new Date().toISOString().split('T')[0];
+      if (fechaInput) fechaInput.value = fechaLocal();
       paellas.k = nuevasPaellas();
       totales.k.manual = null;
       renderPaellas("k");
@@ -1544,17 +1532,15 @@
       const totalPaella = paellas.k.reduce((s, it) => s + lineaPaella(it).subtotal, 0);
       let lineas = lineasPaellaHtml("k");
       let totalExtras = 0;
-      kExtras.forEach(ex => { const sub = ex.precio * ex.cantidad; totalExtras += sub; if (ex.nombre && ex.cantidad > 0) lineas += `<div class="qline"><span>${ex.nombre} × ${ex.cantidad}</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
+      kExtras.forEach(ex => { const sub = ex.precio * ex.cantidad; totalExtras += sub; if (ex.nombre && ex.cantidad > 0) lineas += `<div class="qline"><span>${escAttr(ex.nombre)} × ${ex.cantidad}</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
       let traslado = 0;
       if (kEntrega === "domicilio") {
-        const dist = parseFloat(document.getElementById("k-dist").value) || 0;
-        const km = parseFloat(document.getElementById("k-km").value) || 10;
-        const fijo = parseFloat(document.getElementById("k-fijo").value) || 30;
-        traslado = dist > 0 ? dist * km + fijo : 0;
+        const { dist, km, fijo, costo } = envio("k");
+        traslado = costo;
         document.getElementById("k-qdist").textContent = dist;
         document.getElementById("k-qkm").textContent = km;
         document.getElementById("k-qfijo").textContent = fijo;
-        document.getElementById("k-qtraslado-val").textContent = "$" + Math.round(traslado).toLocaleString("es-MX");
+        document.getElementById("k-qtraslado-val").textContent = dinero(traslado);
         document.getElementById("k-qtraslado").style.display = "flex";
         const z = zonaInfo(dist);
         document.getElementById("k-zona").innerHTML = `<span class="badge ${z.cls}">${z.label}</span>`;
@@ -1620,19 +1606,17 @@
       const hora = document.getElementById("e-hora").value;
       document.getElementById("e-resumen-header").textContent = [fmtFecha(fecha), fmtHora(hora)].filter(Boolean).join(" · ");
       let totalPersonas = 0, totalPlatillos = 0, lineas = "";
-      eItems.forEach(p => { const sub = p.personas * p.precio; totalPersonas += p.personas; totalPlatillos += sub; if (p.personas > 0) lineas += `<div class="qline"><span>${p.nombre} (${p.personas} pers × $${p.precio})</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
+      eItems.forEach(p => { const sub = p.personas * p.precio; totalPersonas += p.personas; totalPlatillos += sub; if (p.personas > 0) lineas += `<div class="qline"><span>${escAttr(p.nombre)} (${p.personas} pers × $${p.precio})</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
       let totalExtras = 0;
-      eExtras.forEach(ex => { const sub = ex.precio * ex.cantidad; totalExtras += sub; if (ex.nombre && ex.cantidad > 0) lineas += `<div class="qline"><span>${ex.nombre} × ${ex.cantidad}</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
+      eExtras.forEach(ex => { const sub = ex.precio * ex.cantidad; totalExtras += sub; if (ex.nombre && ex.cantidad > 0) lineas += `<div class="qline"><span>${escAttr(ex.nombre)} × ${ex.cantidad}</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
       let traslado = 0;
       if (eEntrega === "domicilio") {
-        const dist = parseFloat(document.getElementById("e-dist").value) || 0;
-        const km = parseFloat(document.getElementById("e-km").value) || 10;
-        const fijo = parseFloat(document.getElementById("e-fijo").value) || 30;
-        traslado = dist > 0 ? dist * km + fijo : 0;
+        const { dist, km, fijo, costo } = envio("e");
+        traslado = costo;
         document.getElementById("e-qdist").textContent = dist;
         document.getElementById("e-qkm").textContent = km;
         document.getElementById("e-qfijo").textContent = fijo;
-        document.getElementById("e-qtraslado-val").textContent = "$" + Math.round(traslado).toLocaleString("es-MX");
+        document.getElementById("e-qtraslado-val").textContent = dinero(traslado);
         document.getElementById("e-qtraslado").style.display = "flex";
         const z = zonaInfo(dist);
         document.getElementById("e-zona").innerHTML = `<span class="badge ${z.cls}">${z.label}</span>`;
@@ -1685,13 +1669,8 @@
 
         if (kEntrega === 'domicilio') {
           data.direccion = document.getElementById("k-direccion").value;
-          let distK = parseFloat(document.getElementById("k-dist").value);
-          data.distancia = isNaN(distK) ? 0 : distK;
-          let kmK = parseFloat(document.getElementById("k-km").value);
-          data.costoKm = isNaN(kmK) ? 10 : kmK;
-          let fijoK = parseFloat(document.getElementById("k-fijo").value);
-          data.costoFijo = isNaN(fijoK) ? 30 : fijoK;
-          data.costoEnvio = data.costoFijo + (data.distancia * data.costoKm);
+          const { dist, km, fijo, costo } = envio("k");
+          Object.assign(data, { distancia: dist, costoKm: km, costoFijo: fijo, costoEnvio: costo });
         }
         data.total = totalFinal("k");
         const kAnticipo = parseFloat(document.getElementById('k-anticipo').value) || 0;
@@ -1721,13 +1700,8 @@
 
         if (eEntrega === 'domicilio') {
           data.direccion = document.getElementById("e-direccion").value;
-          let distE = parseFloat(document.getElementById("e-dist").value);
-          data.distancia = isNaN(distE) ? 0 : distE;
-          let kmE = parseFloat(document.getElementById("e-km").value);
-          data.costoKm = isNaN(kmE) ? 10 : kmE;
-          let fijoE = parseFloat(document.getElementById("e-fijo").value);
-          data.costoFijo = isNaN(fijoE) ? 30 : fijoE;
-          data.costoEnvio = data.costoFijo + (data.distancia * data.costoKm);
+          const { dist, km, fijo, costo } = envio("e");
+          Object.assign(data, { distancia: dist, costoKm: km, costoFijo: fijo, costoEnvio: costo });
         }
         data.total = totalFinal("e");
         const eAnticipo = parseFloat(document.getElementById('e-anticipo').value) || 0;
@@ -1758,7 +1732,7 @@
         anticipoMetodo[tipo] = null;
         ['Efectivo','Tarjeta','Transferencia'].forEach(m => {
           const btn = document.getElementById(`${tipo}-ma-${m}`);
-          if (btn) { btn.style.background = 'white'; btn.style.borderColor = '#d1d5db'; }
+          if (btn) { btn.style.background = 'white'; btn.style.color = ''; btn.style.borderColor = '#d1d5db'; }
         });
       }
     }
@@ -1779,6 +1753,7 @@
         document.getElementById("k-telefono").value = '';
         document.getElementById("k-notas").value = '';
         document.getElementById("k-direccion").value = '';
+        document.getElementById("k-dist").value = 0;
         kExtras = [];
         kRenderExtras();
         kInit();
@@ -1787,6 +1762,7 @@
         document.getElementById("e-telefono").value = '';
         document.getElementById("e-notas").value = '';
         document.getElementById("e-direccion").value = '';
+        document.getElementById("e-dist").value = 0;
         eExtras = [];
         eItems = nuevoMenuEvento();
         totales.e.manual = null;
@@ -1807,102 +1783,71 @@
     }
 
     // ---------- GUARDAR PEDIDO (localStorage + backend) ----------
-    function guardarPedido(tipo) {
-      const data = recolectarDatosPedido(tipo);
-      if (!data) return;
-
-      // Guardar en localStorage
-      let saved = JSON.parse(localStorage.getItem("Pedidos") || "[]");
+    // Guarda en el servidor y ESPERA la respuesta: antes decía "guardado" aunque hubiera fallado.
+    const pedidoEnCurso = { k: false, e: false };  // evita duplicados por doble toque
+    const folioSinGuardar = { k: null, e: null };
+    async function registrarPedido(tipo, data) {
+      let ok = false;
+      try { ok = await enviarAlBackend(data); } catch (e) { console.error("Error al guardar el pedido:", e); }
+      const saved = JSON.parse(localStorage.getItem("Pedidos") || "[]").filter(d => d.folio !== folioSinGuardar[tipo]);
       saved.push(data);
       localStorage.setItem("Pedidos", JSON.stringify(saved));
-
-      // Enviar al backend
-      enviarAlBackend(data);
-
-      // Actualizar lista de pedidos guardados en la interfaz
+      folioSinGuardar[tipo] = ok ? null : data.folio;
       guardarPedidosGuardados(tipo);
+      if (!ok) alert("⚠️ El pedido NO se guardó en Administración. Revisa tu conexión y vuelve a intentarlo; los datos siguen en pantalla y en Borradores.");
+      return ok;
+    }
 
-      alert("Pedido guardado en Administración.");
-      limpiarFormulario(tipo);
+    async function guardarPedido(tipo) {
+      if (pedidoEnCurso[tipo]) return;
+      const data = recolectarDatosPedido(tipo);
+      if (!data) return;
+      pedidoEnCurso[tipo] = true;
+      try {
+        if (!await registrarPedido(tipo, data)) return;
+        limpiarFormulario(tipo);
+        alert("Pedido guardado en Administración.");
+      } finally { pedidoEnCurso[tipo] = false; }
     }
 
     // ---------- ENVIAR A WHATSAPP (Automático) ----------
     async function enviarWhatsAppAutomatico(tipo) {
+      if (pedidoEnCurso[tipo]) return;
       const data = recolectarDatosPedido(tipo);
       if (!data) return;
-
-      const btn = document.getElementById(tipo + "-btn-enviar");
-      const originalText = btn.innerHTML;
-      btn.innerHTML = "⏳ Enviando mensaje...";
-      btn.classList.add("btn-disabled");
-
-      // Guardar local y en backend también
-      let saved = JSON.parse(localStorage.getItem("Pedidos") || "[]");
-      saved.push(data);
-      localStorage.setItem("Pedidos", JSON.stringify(saved));
-      enviarAlBackend(data);
-      guardarPedidosGuardados(tipo);
-
+      pedidoEnCurso[tipo] = true;
+      const botones = [document.getElementById(tipo + "-btn-enviar"), document.querySelector(".btn-confirm-mobile")];
+      const textos = botones.map(b => b.innerHTML);
+      botones.forEach(b => { b.innerHTML = "⏳ Enviando..."; b.disabled = true; });
       try {
-        const payload = {
-          folio: data.folio,
-          nombre: data.cliente,
-          telefono: data.telefono,
-          tipo: data.tipo === 'k' ? 'kilo' : 'evento',
-          items: data.items,
-          extras: data.extras || [],
-          notas: data.notas || '',
-          tipoEntrega: data.entrega,
-          direccion: data.direccion || '',
-          distancia: data.distancia || 0,
-          costoKm: data.costoKm || 0,
-          costoFijo: data.costoFijo || 0,
-          costoEnvio: data.costoEnvio || 0,
-          horaEntrega: data.hora,
-          fechaEntrega: data.fecha,
-          total: data.total,
-          atendidoPor: localStorage.getItem('user_name') || ''
-        };
-
-        const res = await fetch('/pedidos/enviar-ticket-whatsapp', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await res.json();
-        if (res.ok) {
-          alert("Mensaje enviado");
-          limpiarFormulario(tipo);
-        } else {
-          alert("Error al enviar WhatsApp: " + (result.error || "Desconocido"));
-        }
-      } catch (e) {
-        console.error(e);
-        alert("Error de conexión al enviar WhatsApp.");
+        if (!await registrarPedido(tipo, data)) return;
+        // Ya quedó guardado: se limpia el formulario aunque falle WhatsApp, para no registrarlo dos veces
+        limpiarFormulario(tipo);
+        let error = "";
+        try {
+          const res = await fetch('/pedidos/enviar-ticket-whatsapp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') },
+            body: JSON.stringify({
+              folio: data.folio, nombre: data.cliente, telefono: data.telefono,
+              tipo: data.tipo === 'k' ? 'kilo' : 'evento',
+              items: data.items, extras: data.extras || [], notas: data.notas || '',
+              tipoEntrega: data.entrega, direccion: data.direccion || '',
+              distancia: data.distancia || 0, costoKm: data.costoKm || 0, costoFijo: data.costoFijo || 0, costoEnvio: data.costoEnvio || 0,
+              horaEntrega: data.hora, fechaEntrega: data.fecha, total: data.total,
+              anticipo: data.anticipo || 0, metodoPagoAnticipo: data.metodoPagoAnticipo || null,
+              atendidoPor: localStorage.getItem('user_name') || ''
+            })
+          });
+          if (!res.ok) error = (await res.json()).error || "Error desconocido";
+        } catch (e) { error = "Sin conexión"; }
+        alert(error
+          ? `El pedido SÍ quedó guardado, pero no se envió por WhatsApp: ${error}\n\nPuedes reenviarlo desde Historial.`
+          : "Pedido guardado y mensaje enviado.");
       } finally {
-        btn.innerHTML = originalText;
-        btn.classList.remove("btn-disabled");
+        botones.forEach((b, i) => { b.innerHTML = textos[i]; b.disabled = false; });
+        pedidoEnCurso[tipo] = false;
       }
-    }
-
-    // ---------- FUNCIÓN PARA CONVERTIR DÍA A FECHA REAL (próximo día de la semana) ----------
-    function convertirDiaAFecha(dia) {
-      const diasMap = {
-        'lun': 1, 'mar': 2, 'mie': 3, 'jue': 4, 'vie': 5, 'sab': 6, 'dom': 0
-      };
-      const hoy = new Date();
-      const diaActual = hoy.getDay(); // 0=domingo, 1=lunes...
-      let diasHasta = diasMap[dia] - diaActual;
-      if (diasHasta < 0) diasHasta += 7;
-      if (diasHasta === 0 && hoy.getHours() >= 16) diasHasta = 7; // si ya pasó el horario, siguiente semana
-      const fecha = new Date(hoy);
-      fecha.setDate(hoy.getDate() + diasHasta);
-      // Formato YYYY-MM-DD
-      return fecha.toISOString().split('T')[0];
     }
 
     // ---------- ENVIAR AL BACKEND (NUEVO) ----------
@@ -1954,20 +1899,12 @@
         atendidoPor: localStorage.getItem('user_name') || ''
       };
 
-      try {
-        const res = await fetch('/pedidos', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
-          },
-          body: JSON.stringify(pedido)
-        });
-        const result = await res.json();
-        console.log("Backend response:", result);
-      } catch (error) {
-        console.error("Error al enviar al backend:", error);
-      }
+      const res = await fetch('/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') },
+        body: JSON.stringify(pedido)
+      });
+      return res.ok;
     }
 
     function guardarPedidosGuardados(tipo) {
@@ -1977,12 +1914,12 @@
       // Conservar la posición original: cargar/eliminar la usan sobre la lista completa
       saved = saved.map((c, idx) => ({ ...c, idx })).filter(c => c.tipo === tipo);
       if (saved.length === 0) {
-        container.innerHTML = "<div class='saved-list'>No hay Pedidos guardadas.</div>";
+        container.innerHTML = "<div class='saved-list'>No hay borradores.</div>";
         return;
       }
       let html = `<div class='saved-list'>`;
       saved.forEach(c => {
-        const fechaCorta = new Date(c.fecha).toLocaleString();
+        const fechaCorta = fmtFecha(c.fecha);
         html += `<div class='saved-item'>
       <span><strong>${escAttr(c.cliente || "Sin nombre")}</strong> - ${dinero(c.total)} (${fechaCorta})</span>
       <div>
@@ -2015,15 +1952,15 @@
         } else {
           document.getElementById("k-telefono").value = data.telefono || "";
         }
-        document.getElementById("k-fecha").value = data.fecha || new Date().toISOString().split('T')[0];
+        document.getElementById("k-fecha").value = data.fecha || fechaLocal();
         document.getElementById("k-hora").value = data.hora || "13:00";
         kCambiarFecha(); // actualiza items según fecha
         kSetEntrega(data.entrega);
         if (data.entrega === 'domicilio') {
           document.getElementById("k-direccion").value = data.direccion || "";
           document.getElementById("k-dist").value = data.distancia || 0;
-          document.getElementById("k-km").value = data.costoKm || 10;
-          document.getElementById("k-fijo").value = data.costoFijo || 30;
+          document.getElementById("k-km").value = data.costoKm ?? 10;
+          document.getElementById("k-fijo").value = data.costoFijo ?? 30;
         }
         // cargar items
         kExtras = (data.extras || []).map(e => ({ ...e }));
@@ -2054,8 +1991,8 @@
         if (data.entrega === 'domicilio') {
           document.getElementById("e-direccion").value = data.direccion || "";
           document.getElementById("e-dist").value = data.distancia || 0;
-          document.getElementById("e-km").value = data.costoKm || 10;
-          document.getElementById("e-fijo").value = data.costoFijo || 30;
+          document.getElementById("e-km").value = data.costoKm ?? 10;
+          document.getElementById("e-fijo").value = data.costoFijo ?? 30;
         }
         eItems = data.items.map(i => ({ ...i }));
         eRenderPlatillos();
@@ -2069,7 +2006,7 @@
     }
 
     function eInit() {
-      eRenderPlatillos(); eRenderExtras(); eSetEntrega("pickup"); document.getElementById("e-fecha").value = new Date().toISOString().split('T')[0]; eCalc();
+      eRenderPlatillos(); eRenderExtras(); eSetEntrega("pickup"); document.getElementById("e-fecha").value = fechaLocal(); eCalc();
     }
 
     // ---------- LÓGICA VENTA DIRECTA ----------
@@ -2112,7 +2049,7 @@
       let cliente = document.getElementById('vd-cliente').value.trim() || 'Venta en mostrador';
       let telefono = document.getElementById('vd-telefono').value.trim() || '';
       let fechaInput = document.getElementById('vd-fecha').value;
-      let fecha = fechaInput ? fechaInput : new Date().toISOString().split('T')[0];
+      let fecha = fechaInput ? fechaInput : fechaLocal();
       let total = totalFinal('vd');
       if (isNaN(total) || total <= 0) { alert("El total debe ser mayor a 0."); return; }
 
@@ -2145,10 +2082,11 @@
       try {
         let res = await fetch('/pedidos', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') },
           body: JSON.stringify(nuevoPedido)
         });
         if (!res.ok) throw new Error();
+        nuevoPedido.id = (await res.json()).id; // el ticket lleva el mismo folio que el historial
 
         // Limpiar el formulario
         document.getElementById('vd-cliente').value = '';
@@ -2169,7 +2107,6 @@
           btn.style.background = ''; // vuelve a CSS original
 
           if (confirm("Venta registrada. ¿Deseas imprimir el Ticket/PDF ahora?")) {
-            nuevoPedido.id = new Date().getTime().toString().slice(-6);
             generarTicketPDF(nuevoPedido);
           }
         }, 1500);
@@ -2190,10 +2127,10 @@
         const pedidos = await res.json();
 
         // Filtramos solo ventas directas de hoy o recientes
-        let ventas = pedidos.filter(p => p.tipo === 'venta_directa');
+        let ventas = pedidos.filter(p => p.tipo === 'venta_directa' && p.fechaEntrega === fechaLocal());
 
         if (ventas.length === 0) {
-          container.innerHTML = "Aún no hay ventas directas en la nube.";
+          container.innerHTML = "Aún no hay ventas de mostrador hoy.";
           return;
         }
 
@@ -2205,8 +2142,8 @@
           let hora = new Date(v.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           html += `<div style="display:flex; justify-content:space-between; padding:10px; background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-sm); align-items:center;">
              <div>
-               <div style="font-weight:bold; color:var(--text-main);">${v.nombre}</div>
-               <div style="font-size:0.8rem;">${hora} - ${v.itemsDetalle.length} prod(s).</div>
+               <div style="font-weight:bold; color:var(--text-main);">${escAttr(v.nombre)}</div>
+               <div style="font-size:0.8rem;">${hora} - ${(v.itemsDetalle || []).length} prod(s).</div>
              </div>
              <div style="font-weight:bold; color:#22c55e;">+${dinero(v.total)}</div>
            </div>`;
@@ -2221,7 +2158,7 @@
 
     // Inicializar todo
     kInit(); eInit();
-    document.getElementById('vd-fecha').value = new Date().toISOString().split('T')[0];
+    document.getElementById('vd-fecha').value = fechaLocal();
     vdInit();
     cargarHistorialVentaDirecta(); // Cargar historial al cargar la vista
 

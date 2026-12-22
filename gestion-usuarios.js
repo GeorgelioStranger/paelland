@@ -128,7 +128,7 @@
         </td>
         <td style="padding:9px 8px;white-space:nowrap;">
           <button onclick="gu_abrirForm('${u._id}')" style="background:#8b5cf6;color:white;border:none;padding:4px 11px;border-radius:6px;cursor:pointer;font-size:0.8rem;margin-right:4px;">✏️</button>
-          <button onclick="gu_eliminar('${u._id}','${_escHtml(u.nombre)}')" style="background:#ef4444;color:white;border:none;padding:4px 11px;border-radius:6px;cursor:pointer;font-size:0.8rem;">🗑</button>
+          <button onclick="gu_eliminar('${u._id}', this.closest('tr').cells[0].textContent)" style="background:#ef4444;color:white;border:none;padding:4px 11px;border-radius:6px;cursor:pointer;font-size:0.8rem;">🗑</button>
         </td>
       </tr>`).join('');
 
@@ -221,8 +221,10 @@
   };
 
   window.gu_toggleActivo = async function (id, activo) {
-    try { await _authFetch(`/usuarios/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activo }) }); }
-    catch (e) { alert('Error al actualizar'); }
+    try {
+      const res = await _authFetch(`/usuarios/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activo }) });
+      if (!res.ok) throw new Error();
+    } catch (e) { alert('Error al actualizar'); gu_cargar(); }
   };
 
   window.gu_eliminar = async function (id, nombre) {

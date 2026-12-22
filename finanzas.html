@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
   <style>
     body {
       display: flex;
@@ -437,19 +438,12 @@
     .sueldo-box .nombre { font-weight: 700; font-size: 1.05rem; }
     .sueldo-box .resumen { font-size: 0.82rem; color: #64748b; }
 </style>
+  <link rel="stylesheet" href="tema.css">
 </head>
 
 <body>
-  <nav class="sidebar-nav">
-    <a href="/" style="font-size:32px;" title="Inicio">🥘<span class="nav-label"
-        style="color:var(--brand-black); font-size:20px;">La Paella</span></a>
-    <a href="/cotizador" title="Cotizador">📝<span class="nav-label">Cotizador</span></a>
-    <a href="/admin" title="Administración">📊<span class="nav-label">Historial</span></a>
-    <a href="/estadisticas" title="Estadísticas">📈<span class="nav-label">Estadísticas</span></a>
-    <a href="/finanzas" class="active" title="Finanzas">💸<span class="nav-label">Finanzas</span></a>
-    <a href="/produccion" title="Producción">🏭<span class="nav-label">Producción</span></a>
-    <a href="#" id="nav-usuarios" title="Usuarios" onclick="abrirGestionUsuarios(); return false;">👥<span class="nav-label">Usuarios</span></a>
-  </nav>
+  <nav class="sidebar-nav" aria-label="Menú principal"></nav>
+  <script>pintarMenu()</script>
 
   <script>
     function cerrarSesion() {
@@ -466,7 +460,7 @@
   <div class="main-wrapper">
     <div class="header">
       <div>
-        <h1>💸 Finanzas</h1>
+        <h1>Finanzas</h1>
         <p>Control de gastos, ingresos y utilidad neta del negocio</p>
       </div>
       <div id="user-profile"
@@ -479,19 +473,19 @@
 
     <!-- Filtros de período -->
     <div
-      style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:24px; background:white; padding:14px 20px; border-radius:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+      style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:24px; background:white; padding:14px 18px; border-radius:14px; border:1px solid var(--linea);">
       <strong style="color:#374151; font-size:0.9rem; margin-right:4px;">Período:</strong>
       <button class="periodo-btn active" id="btn-hoy" onclick="seleccionarPeriodo('hoy', this)">📅 Hoy</button>
       <button class="periodo-btn" id="btn-semana" onclick="seleccionarPeriodo('semana', this)">🗓 Semana</button>
       <button class="periodo-btn" id="btn-mes" onclick="seleccionarPeriodo('mes', this)">📆 Mes</button>
-      <span style="color:#cbd5e1; margin:0 4px;">|</span>
+      
       <div
-        style="display:flex; align-items:center; gap:6px; background:#f9fafb; border:1.5px solid #e2e8f0; border-radius:30px; padding:4px 10px;">
+        class="rango-fechas">
         <input type="date" id="fin-desde"
-          style="border:none; background:transparent; font-size:0.82rem; color:#374151; outline:none; width:120px;">
+          aria-label="Fecha">
         <span style="color:#9ca3af; font-size:0.85rem;">&#8594;</span>
         <input type="date" id="fin-hasta"
-          style="border:none; background:transparent; font-size:0.82rem; color:#374151; outline:none; width:120px;">
+          aria-label="Fecha">
         <button class="periodo-btn" style="padding:5px 14px; font-size:0.8rem; margin:0;"
           onclick="seleccionarPeriodo('rango', null)">Buscar</button>
       </div>
@@ -632,15 +626,14 @@
       throw new Error('No autenticado');
     }
 
-    // Solo admin puede acceder a Finanzas
-    if (userRole !== 'admin') {
+    if (!tienePermiso('verFinanzas')) {
       window.location.href = '/admin';
       throw new Error('Acceso restringido');
     }
 
     window.onload = () => {
       const uName = document.getElementById('user-name-display');
-      if (uName) uName.innerText = `👋 Bienvenid${userRole === 'admin' ? 'o' : 'a'}, ${localStorage.getItem('user_name') || ''}`;
+      if (uName) uName.innerText = `Hola, ${localStorage.getItem('user_name') || ''}`;
 
       // Mostrar KPIs y gráficas solo al admin
       if (userRole === 'admin') {
@@ -651,12 +644,13 @@
       }
 
       // Fecha default formulario
-      document.getElementById('gasto-fecha').value = new Date().toISOString().split('T')[0];
+      document.getElementById('gasto-fecha').value = fechaLocal();
 
       // Cargar período inicial
       seleccionarPeriodo('hoy', document.getElementById('btn-hoy'));
       
-      iniciarSueldos();
+      if (userRole === 'admin') iniciarSueldos();
+      else document.getElementById('seccion-sueldos').style.display = 'none';
       toggleInsumoFields(); // Inicializar estado campos
     };
 
@@ -719,7 +713,7 @@
       if (tipo === 'hoy') {
         desde = hasta = fmt(hoy);
       } else if (tipo === 'semana') {
-        const lunes = new Date(hoy); lunes.setDate(hoy.getDate() - hoy.getDay() + 1);
+        const lunes = lunesDe(hoy);
         const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
         desde = fmt(lunes); hasta = fmt(domingo);
       } else if (tipo === 'mes') {
@@ -769,7 +763,7 @@
 
         document.getElementById('kpi-ingresos').textContent = '$' + ingresos.toLocaleString('es-MX');
         document.getElementById('kpi-gastos').textContent = '$' + totalGastos.toLocaleString('es-MX');
-        document.getElementById('kpi-utilidad').textContent = '$' + utilidad.toLocaleString('es-MX');
+        document.getElementById('kpi-utilidad').textContent = (utilidad < 0 ? '-$' : '$') + Math.abs(utilidad).toLocaleString('es-MX', { maximumFractionDigits: 2 });
         document.getElementById('kpi-utilidad').style.color = utilidad >= 0 ? '#10b981' : '#ef4444';
         document.getElementById('kpi-margen').textContent = margen + '%';
 
@@ -807,7 +801,7 @@
       const d0 = new Date(desde + 'T12:00:00');
       const d1 = new Date(hasta + 'T12:00:00');
       for (let d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) {
-        const k = d.toISOString().split('T')[0];
+        const k = fechaLocal(d);
         dias[k] = { ingresos: 0, gastos: 0 };
       }
       pedidosPeriodo.forEach(p => { if (dias[p.fechaEntrega]) dias[p.fechaEntrega].ingresos += (p.total || 0); });
@@ -977,7 +971,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error((await res.json()).error);
         
         // Limpiar campos
         document.getElementById('gasto-desc').value = '';
@@ -987,7 +981,7 @@
         
         cargarDatos();
       } catch (e) {
-        alert('Error al registrar el gasto.');
+        alert(e.message || 'Error al registrar el gasto.');
       }
     }
 
@@ -996,7 +990,7 @@
       try {
         await authFetch(`/gastos/${id}`, { method: 'DELETE' });
         cargarDatos();
-        cargarSueldos();
+        if (userRole === 'admin') cargarSueldos();
       } catch (e) { alert('Error al eliminar.'); }
     }
 

@@ -17,7 +17,11 @@ process.on('uncaughtException', (err) => {
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname));
+// Solo se publican los archivos de la página. Antes se servía TODA la carpeta: cualquiera podía
+// descargar server.js (con sus contraseñas) y la sesión de WhatsApp.
+const PUBLICOS = /^\/(?:[\w.-]+\.(?:html|css|png)|(?:ui|gestion-usuarios|visor_ticket|sw)\.js|manifest\.json)$/;
+const estaticos = express.static(__dirname, { index: false });
+app.use((req, res, next) => PUBLICOS.test(req.path) ? estaticos(req, res, next) : next());
 
 const ADMIN_PASSWORD = 'lapaella2026';
 const EMPLEADO_PASSWORD = 'lapaellamid';
@@ -138,6 +142,14 @@ const sesionSchema = new mongoose.Schema({
 });
 const Sesion = mongoose.model('Sesion', sesionSchema);
 
+// Aplica de inmediato los cambios de un usuario; sin esto, uno dado de baja seguía dentro hasta 7 días
+async function actualizarSesiones(user, cerrar) {
+  const userId = user._id.toString();
+  for (const [token, s] of activeSessions) if (s.id === userId) activeSessions.delete(token);
+  if (cerrar) await Sesion.deleteMany({ userId });
+  else await Sesion.updateMany({ userId }, { $set: { role: user.role, nombre: user.nombre, permisos: user.permisos } });
+}
+
 async function seedUsuarios() {
   const count = await Usuario.countDocuments();
   if (count === 0) {
@@ -254,7 +266,7 @@ app.get('/pedidos', authMiddleware, async (req, res) => {
   }
 });
 
-app.post('/pedidos', async (req, res) => {
+app.post('/pedidos', authMiddleware, async (req, res) => {
   try {
     const nuevoPedidoData = { id: Date.now(), ...req.body, createdAt: new Date() };
     if (nuevoPedidoData.tipo === 'venta_directa' && nuevoPedidoData.status !== 'Entregado') {
@@ -348,7 +360,8 @@ const esTexto = v => typeof v === 'string' && v.trim().length > 0 && v.length <=
 const esPrecio = v => v === null || (typeof v === 'number' && isFinite(v) && v > 0);
 const CONFIG_VALIDA = {
   precios: v => v.every(p => p && esTexto(p.nombre) && esPrecio(p.kilo) && esPrecio(p.medio) && esPrecio(p.persona)),
-  empleados: v => v.every(e => e && Number.isInteger(e.id) && esTexto(e.nombre))
+  empleados: v => v.every(e => e && Number.isInteger(e.id) && esTexto(e.nombre)),
+  paelleras: v => v.length === 1 && Number.isInteger(v[0]) && v[0] >= 0
 };
 
 app.get('/configuracion/:clave', authMiddleware, async (req, res) => {
@@ -379,6 +392,22 @@ app.put('/configuracion/:clave', authMiddleware, async (req, res) => {
 
 // =================== GASTOS ===================
 
+const BASE_UNIDAD = { kg: ['peso', 1000], gr: ['peso', 1], L: ['volumen', 1000], ml: ['volumen', 1], pzas: ['pzas', 1] };
+
+// Suma (o resta) un insumo al inventario convirtiendo unidades: 500 gr sobre 2 kg son 2.5 kg, no 502 gr
+async function moverInventario(nombre, cantidad, unidad, crear) {
+  const ingrediente = nombre.trim();
+  const item = (await Inventario.find()).find(i => i.ingrediente.trim().toLowerCase() === ingrediente.toLowerCase());
+  if (!item) {
+    if (crear) await Inventario.create({ ingrediente, cantidadDisponible: cantidad, unidad });
+    return;
+  }
+  const de = BASE_UNIDAD[unidad], a = BASE_UNIDAD[item.unidad];
+  if (de && a && de[0] !== a[0]) throw new Error(`"${item.ingrediente}" está en el inventario en ${item.unidad}; no se le pueden sumar ${unidad}.`);
+  const factor = de && a ? de[1] / a[1] : 1;
+  await Inventario.updateOne({ _id: item._id }, { $inc: { cantidadDisponible: cantidad * factor }, $set: { ultimaActualizacion: new Date() } });
+}
+
 app.get('/gastos', authMiddleware, async (req, res) => {
   try {
     const { desde, hasta, sueldos } = req.query;
@@ -404,7 +433,7 @@ app.post('/gastos', authMiddleware, async (req, res) => {
       descripcion,
       monto: parseFloat(monto),
       categoria: categoria || 'Otro',
-      fecha: fecha || new Date().toISOString().split('T')[0],
+      fecha: fecha || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Merida' }).format(new Date()),
       esInsumo: !!esInsumo,
       nombreInsumo,
       // undefined y no NaN: Mongoose rechaza NaN y el gasto no se guardaba
@@ -412,19 +441,15 @@ app.post('/gastos', authMiddleware, async (req, res) => {
       unidadInsumo,
       empleadoId
     });
-    await gasto.save();
+    await gasto.validate();
 
-    // Integración con Inventario
-    if (gasto.esInsumo && gasto.nombreInsumo && gasto.cantidadInsumo > 0) {
-      await Inventario.findOneAndUpdate(
-        { ingrediente: gasto.nombreInsumo },
-        { 
-          $inc: { cantidadDisponible: gasto.cantidadInsumo },
-          $set: { unidad: gasto.unidadInsumo || 'kg', ultimaActualizacion: new Date() }
-        },
-        { upsert: true, new: true }
-      );
+    // Primero el inventario: si las unidades no cuadran, no se guarda un gasto a medias
+    if (gasto.esInsumo && gasto.nombreInsumo?.trim() && gasto.cantidadInsumo > 0) {
+      try {
+        await moverInventario(gasto.nombreInsumo, gasto.cantidadInsumo, gasto.unidadInsumo || 'kg', true);
+      } catch (e) { return res.status(400).json({ error: e.message }); }
     }
+    await gasto.save();
 
     res.json({ ok: true, gasto });
   } catch (error) {
@@ -439,14 +464,8 @@ app.delete('/gastos/:id', authMiddleware, async (req, res) => {
     if (!gasto) return res.status(404).json({ error: 'Gasto no encontrado' });
 
     // Si era un insumo, restar del inventario
-    if (gasto.esInsumo && gasto.nombreInsumo && gasto.cantidadInsumo > 0) {
-      await Inventario.findOneAndUpdate(
-        { ingrediente: gasto.nombreInsumo },
-        { 
-          $inc: { cantidadDisponible: -gasto.cantidadInsumo },
-          $set: { ultimaActualizacion: new Date() }
-        }
-      );
+    if (gasto.esInsumo && gasto.nombreInsumo?.trim() && gasto.cantidadInsumo > 0) {
+      await moverInventario(gasto.nombreInsumo, -gasto.cantidadInsumo, gasto.unidadInsumo || 'kg', false).catch(e => console.warn(e.message));
     }
 
     await Gasto.findByIdAndDelete(req.params.id);
@@ -507,7 +526,7 @@ app.get('/inventario', authMiddleware, async (req, res) => {
 app.put('/inventario/:ingrediente', authMiddleware, async (req, res) => {
   if (req.userRole !== 'admin') return res.status(403).json({ error: 'Permisos insuficientes' });
   try {
-    const ingrediente = decodeURIComponent(req.params.ingrediente);
+    const ingrediente = req.params.ingrediente;
     const { cantidadDisponible, unidad } = req.body;
     const item = await Inventario.findOneAndUpdate(
       { ingrediente },
@@ -523,7 +542,7 @@ app.put('/inventario/:ingrediente', authMiddleware, async (req, res) => {
 app.delete('/inventario/:ingrediente', authMiddleware, async (req, res) => {
   if (req.userRole !== 'admin') return res.status(403).json({ error: 'Permisos insuficientes' });
   try {
-    const ingrediente = decodeURIComponent(req.params.ingrediente);
+    const ingrediente = req.params.ingrediente;
     await Inventario.findOneAndDelete({ ingrediente });
     res.json({ ok: true });
   } catch (error) {
@@ -568,6 +587,7 @@ app.put('/usuarios/:id', authMiddleware, async (req, res) => {
     if (password) updateFields.password = await bcrypt.hash(password, 10);
     const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: updateFields }, { new: true }).select('-password');
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+    await actualizarSesiones(user, !user.activo);
     res.json({ ok: true, usuario: user });
   } catch (err) {
     res.status(500).json({ error: 'Error al actualizar usuario' });
@@ -580,6 +600,7 @@ app.delete('/usuarios/:id', authMiddleware, async (req, res) => {
   try {
     const user = await Usuario.findByIdAndDelete(req.params.id);
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+    await actualizarSesiones(user, true);
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: 'Error al eliminar usuario' });
@@ -588,7 +609,7 @@ app.delete('/usuarios/:id', authMiddleware, async (req, res) => {
 
 // ------------------- SCHEDULER WHATSAPP -------------------
 const whatsappModule = require('./whatsapp-scheduler');
-whatsappModule.iniciarScheduler(app, Pedido);
+whatsappModule.iniciarScheduler(app, Pedido, authMiddleware);
 
 // =================== GENERACIÓN DE PDF (helper reutilizable) ===================
 const PDFDocument = require('pdfkit');
@@ -704,7 +725,7 @@ async function generarPDFBuffer(pedido, userName = '') {
   const tipoEnvioFinal = pedido.tipoEntrega || pedido.entrega;
   if (tipoEnvioFinal === 'domicilio') {
     let costoEnvio = pedido.costoEnvio || 0;
-    if (!costoEnvio && pedido.costoFijo != null) costoEnvio = pedido.costoFijo + ((pedido.distancia || 0) * (pedido.costoKm || 0));
+    if (pedido.costoEnvio == null && pedido.costoFijo != null) costoEnvio = pedido.costoFijo + ((pedido.distancia || 0) * (pedido.costoKm || 0));
     if (costoEnvio > 0) drawRow('Envío Domicilio', `$${costoEnvio.toLocaleString('es-MX')}`);
   } else if (pedido.tipo !== 'venta_directa') {
     doc.fontSize(8).text('Recolección en Mostrador (Pick-up)', L, doc.y, { width: CONTENT_W, align: 'center', oblique: true });
@@ -825,8 +846,8 @@ app.post('/pedidos/enviar-ticket-whatsapp', authMiddleware, async (req, res) => 
     let trasladoStr = '';
     if (tipoEnvioFinal === 'domicilio') {
       let costoEnvio = pedido.costoEnvio || 0;
-      if (!costoEnvio && pedido.costoFijo != null) costoEnvio = pedido.costoFijo + ((pedido.distancia || 0) * (pedido.costoKm || 0));
-      trasladoStr = `\n*Entrega a domicilio*\nTraslado: $${Math.round(costoEnvio).toLocaleString('es-MX')}\n`;
+      if (pedido.costoEnvio == null && pedido.costoFijo != null) costoEnvio = pedido.costoFijo + ((pedido.distancia || 0) * (pedido.costoKm || 0));
+      trasladoStr = `\n*Entrega a domicilio*\nTraslado: $${costoEnvio.toLocaleString('es-MX', { maximumFractionDigits: 2 })}\n`;
     } else if (pedido.tipo !== 'venta_directa') {
       trasladoStr = '\n*Pick up en local*\n';
     }
@@ -848,5 +869,4 @@ app.post('/pedidos/enviar-ticket-whatsapp', authMiddleware, async (req, res) => 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n✅ Sistema listo! (Puerto ${PORT})`);
-  console.log(`🔐 Contraseña admin: ${ADMIN_PASSWORD}`);
 });

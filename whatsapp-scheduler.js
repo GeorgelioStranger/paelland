@@ -228,7 +228,7 @@ async function iniciarBaileys() {
     }
 }
 
-async function iniciarScheduler(app, Pedido) {
+async function iniciarScheduler(app, Pedido, auth) {
   iniciarBaileys();
 
   cron.schedule('0 14,19 * * *', () => {
@@ -239,7 +239,7 @@ async function iniciarScheduler(app, Pedido) {
 
   console.log('⏰ [WhatsApp Scheduler] Activo → envío automático todos los días a las 2:00 PM y 7:00 PM (CDMX)');
 
-  app.all('/whatsapp/test', async (req, res) => {
+  app.post('/whatsapp/test', auth, async (req, res) => {
     console.log('🧪 [WhatsApp Test] Envío de prueba solicitado...');
     if (!isWhatsAppReady) {
       if (isWaitingForQR) {
@@ -258,7 +258,7 @@ async function iniciarScheduler(app, Pedido) {
     }
   });
 
-  app.get('/whatsapp/chats', async (req, res) => {
+  app.get('/whatsapp/chats', auth, async (req, res) => {
     if (!isWhatsAppReady || !sock) {
       return res.status(503).json({ error: 'WhatsApp aún no está listo. Revisa la consola del servidor y escanea el código QR primero.' });
     }

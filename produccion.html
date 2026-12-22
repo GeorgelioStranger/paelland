@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Producción - La Paella</title>
   <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
   <style>
     body { display: flex; overflow-x: hidden; }
 
@@ -116,18 +117,12 @@
       .main-wrapper { margin-left:0; width:100%; padding:20px 20px 90px 20px; }
     }
   </style>
+  <link rel="stylesheet" href="tema.css">
 </head>
 
 <body>
-  <nav class="sidebar-nav">
-    <a href="/" style="text-decoration:none; font-size:32px;" title="Inicio">🥘<span class="nav-label" style="color:var(--brand-black); font-size:20px;">La Paella</span></a>
-    <a href="/cotizador" title="Registrar Pedido">📝<span class="nav-label">Cotizador</span></a>
-    <a href="/admin" title="Administración">📊<span class="nav-label">Historial</span></a>
-    <a href="/estadisticas" title="Estadísticas">📈<span class="nav-label">Estadísticas</span></a>
-    <a href="/finanzas" title="Finanzas">💸<span class="nav-label">Finanzas</span></a>
-    <a href="/produccion" class="active" title="Producción">🏭<span class="nav-label">Producción</span></a>
-    <a href="#" id="nav-usuarios" title="Usuarios" onclick="abrirGestionUsuarios(); return false;">👥<span class="nav-label">Usuarios</span></a>
-  </nav>
+  <nav class="sidebar-nav" aria-label="Menú principal"></nav>
+  <script>pintarMenu()</script>
 
   <script>
     function cerrarSesion() {
@@ -144,7 +139,7 @@
   <div class="main-wrapper">
     <div class="header" style="justify-content: space-between;">
       <div>
-        <h1>🏭 Planeación de Producción</h1>
+        <h1>Producción</h1>
         <p>Recetas, inventario e insumos necesarios para tus pedidos</p>
       </div>
       <div id="user-profile"
@@ -269,7 +264,7 @@
       window.location.href = '/';
       throw new Error('No autenticado');
     }
-    if (userRole === 'empleado') {
+    if (!tienePermiso('verProduccion')) {
       alert('ACCESO DENEGADO 🚫\nNo tienes permisos para la sección de Producción.');
       window.location.href = '/cotizador';
       throw new Error('No tienes permisos');
@@ -277,7 +272,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const uName = document.getElementById('user-name-display');
-      if (uName) uName.innerText = `👋 Bienvenid${userRole === 'admin' ? 'o' : 'a'}, ${localStorage.getItem('user_name') || ''}`;
+      if (uName) uName.innerText = `Hola, ${localStorage.getItem('user_name') || ''}`;
     });
 
     function authFetch(url, options = {}) {
@@ -285,6 +280,8 @@
       options.headers['Authorization'] = `Bearer ${authToken}`;
       return fetch(url, options);
     }
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
 
     // ===================== STATE =====================
     let todosPedidos = [];
@@ -307,7 +304,7 @@
       const container = document.getElementById('receta-ingredientes');
       container.innerHTML = ingredientesFormTemp.map((ing, i) => `
         <div class="ingrediente-row">
-          <input type="text" placeholder="Ingrediente" value="${ing.nombre}" oninput="ingredientesFormTemp[${i}].nombre=this.value">
+          <input type="text" placeholder="Ingrediente" value="${esc(ing.nombre)}" oninput="ingredientesFormTemp[${i}].nombre=this.value">
           <input type="number" placeholder="Cant" step="0.01" min="0" value="${ing.cantidad}" style="max-width:100px;" oninput="ingredientesFormTemp[${i}].cantidad=parseFloat(this.value)||0">
           <select style="max-width:80px; padding:6px; border-radius:8px; border:1px solid #cbd5e1;" onchange="ingredientesFormTemp[${i}].unidad=this.value">
             <option value="kg" ${ing.unidad==='kg'?'selected':''}>kg</option>
@@ -365,7 +362,7 @@
       document.getElementById('receta-nombre').value = r.nombre;
       document.getElementById('receta-tipo').value = r.tipo;
       document.getElementById('receta-edit-id').value = r._id;
-      ingredientesFormTemp = r.ingredientes.map(i => ({ ...i }));
+      ingredientesFormTemp = (r.ingredientes || []).map(i => ({ ...i }));
       if (ingredientesFormTemp.length === 0) ingredientesFormTemp = [{ nombre: '', cantidad: '', unidad: 'kg' }];
       renderIngredientesForm();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -389,12 +386,12 @@
         const tipo = r.tipo === 'kilo' ? '⚖️ Por kilo' : '👥 Por persona';
         const unidadRef = r.tipo === 'kilo' ? 'por 1 kg de paella' : 'por 1 persona';
         const ingredientes = (r.ingredientes || []).map(i =>
-          `<span style="background:#f1f5f9; padding:3px 10px; border-radius:20px; font-size:0.82rem; display:inline-block; margin:3px 4px 3px 0;">${i.nombre}: ${i.cantidad} ${i.unidad}</span>`
+          `<span style="background:#f1f5f9; padding:3px 10px; border-radius:20px; font-size:0.82rem; display:inline-block; margin:3px 4px 3px 0;">${esc(i.nombre)}: ${i.cantidad} ${i.unidad}</span>`
         ).join('');
         return `<div class="receta-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
-              <strong style="font-size:1.15rem; color:#D85A30;">${r.nombre}</strong>
+              <strong style="font-size:1.15rem; color:#D85A30;">${esc(r.nombre)}</strong>
               <span style="background:#eff6ff; color:#1e40af; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700; margin-left:10px;">${tipo}</span>
             </div>
             <div style="display:flex; gap:8px;">
@@ -444,20 +441,22 @@
         container.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">No hay ingredientes en el inventario. Agrega tu stock arriba.</div>';
         return;
       }
-      container.innerHTML = todoInventario.map(item => {
+      container.innerHTML = todoInventario.map((item, idx) => {
         const fechaAct = item.ultimaActualizacion ? new Date(item.ultimaActualizacion).toLocaleDateString('es-MX', { day:'numeric', month:'short' }) : '';
         return `<div class="inv-item">
           <div>
-            <div style="font-weight:700; font-size:1rem; color:#1e293b;">${item.ingrediente}</div>
+            <div style="font-weight:700; font-size:1rem; color:#1e293b;">${esc(item.ingrediente)}</div>
             <div style="font-size:1.5rem; font-weight:800; color:#D85A30; margin-top:4px;">${item.cantidadDisponible} ${item.unidad}</div>
             ${fechaAct ? `<div style="font-size:0.75rem; color:#9ca3af; margin-top:2px;">Act: ${fechaAct}</div>` : ''}
           </div>
-          <button class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="eliminarInventario('${item.ingrediente}')">🗑</button>
+          <button class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="eliminarInventario(todoInventario[${idx}].ingrediente)">🗑</button>
         </div>`;
       }).join('');
     }
 
     // ===================== PRODUCCIÓN =====================
+    const UNIDADES = { kg: ['peso', 1000], gr: ['peso', 1], L: ['volumen', 1000], ml: ['volumen', 1], pzas: ['pzas', 1] };
+    const normal = s => (s || '').trim().toLowerCase();
     function calcularProduccion() {
       const fecha = document.getElementById('fechaProduccion').value;
       if (!fecha) { alert('Selecciona una fecha.'); return; }
@@ -490,12 +489,12 @@
 
         pedido.itemsDetalle.forEach(item => {
           // Buscar receta que coincida con el nombre del platillo
-          const receta = todasRecetas.find(r => {
-            const nombreMatch = r.nombre.toLowerCase() === (item.nombre || '').toLowerCase();
-            const tipoMatch = r.tipo === pedido.tipo ||
-              (pedido.tipo === 'venta_directa' && r.tipo === 'kilo');
-            return nombreMatch || (tipoMatch && todasRecetas.length === 1);
-          });
+          // "Paella mar y tierra — kilo" usa la receta "Paella mar y tierra" (o la que se llame exactamente igual)
+          const completo = normal(item.nombre), base = completo.replace(/ [—-] (medio )?kilo$/, '');
+          const tipoReceta = pedido.tipo === 'evento' ? 'evento' : 'kilo';
+          const porNombre = todasRecetas.filter(r => normal(r.nombre) === completo || normal(r.nombre).replace(/ [—-] (medio )?kilo$/, '') === base);
+          const receta = porNombre.find(r => r.tipo === tipoReceta) || porNombre.find(r => normal(r.nombre) === completo)
+            || (todasRecetas.length === 1 && todasRecetas[0].tipo === tipoReceta ? todasRecetas[0] : null);
 
           if (!receta) return;
 
@@ -505,13 +504,15 @@
           } else if (pedido.tipo === 'evento') {
             factor = item.personas || 0;
           } else {
-            factor = item.cantidad || 0;
+            factor = (item.cantidad || 0) * (normal(item.nombre).includes('medio kilo') ? 0.5 : 1);
           }
 
           receta.ingredientes.forEach(ing => {
-            const key = `${ing.nombre}|${ing.unidad}`;
-            if (!totalInsumos[key]) totalInsumos[key] = { nombre: ing.nombre, unidad: ing.unidad, necesario: 0 };
-            totalInsumos[key].necesario += ing.cantidad * factor;
+            // Se junta el mismo ingrediente aunque una receta lo pida en gr y otra en kg
+            const [clase, aBase] = UNIDADES[ing.unidad] || [ing.unidad, 1];
+            const key = `${normal(ing.nombre)}|${clase}`;
+            if (!totalInsumos[key]) totalInsumos[key] = { nombre: ing.nombre, unidad: ing.unidad, clase, aBase, necesario: 0 };
+            totalInsumos[key].necesario += ing.cantidad * factor * aBase / totalInsumos[key].aBase;
           });
         });
       });
@@ -529,8 +530,8 @@
           <thead><tr><th>Ingrediente</th><th>Necesario</th><th>Disponible</th><th>Status</th><th>Faltante</th></tr></thead><tbody>`;
 
         insumosArr.forEach(ins => {
-          const inv = todoInventario.find(i => i.ingrediente.toLowerCase() === ins.nombre.toLowerCase());
-          const disponible = inv ? inv.cantidadDisponible : 0;
+          const inv = todoInventario.find(i => normal(i.ingrediente) === normal(ins.nombre) && (UNIDADES[i.unidad] || [i.unidad])[0] === ins.clase);
+          const disponible = inv ? +(inv.cantidadDisponible * (UNIDADES[inv.unidad]?.[1] || 1) / ins.aBase).toFixed(2) : 0;
           const faltante = Math.max(0, ins.necesario - disponible);
 
           let statusHtml = '';
@@ -543,7 +544,7 @@
           }
 
           html += `<tr>
-            <td><strong>${ins.nombre}</strong></td>
+            <td><strong>${esc(ins.nombre)}</strong></td>
             <td>${ins.necesario.toFixed(2)} ${ins.unidad}</td>
             <td>${disponible} ${ins.unidad}</td>
             <td>${statusHtml}</td>
@@ -569,9 +570,9 @@
           const statusClass = p.status === 'Entregado' ? 'status-ok' : p.status === 'En proceso' ? 'status-warn' : 'status-danger';
           return `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; gap:8px;">
             <div>
-              <strong style="color:#D85A30;">${p.nombre || 'Sin nombre'}</strong>
+              <strong style="color:#D85A30;">${esc(p.nombre || 'Sin nombre')}</strong>
               <span class="${statusClass}" style="margin-left:10px;">${p.status}</span>
-              <div style="font-size:0.85rem; color:#64748b; margin-top:4px;">${items || 'Sin detalle'}</div>
+              <div style="font-size:0.85rem; color:#64748b; margin-top:4px;">${esc(items || 'Sin detalle')}</div>
             </div>
             <div style="font-weight:700; color:#1e293b; font-size:1.1rem;">$${Math.round(p.total||0).toLocaleString()}</div>
           </div>`;
@@ -611,6 +612,7 @@
 
       await Promise.all([cargarPedidos(), cargarRecetas(), cargarInventario()]);
       renderIngredientesForm();
+      calcularProduccion(); // mostrar el día de hoy sin tener que tocar el botón
     }
 
     inicializar();

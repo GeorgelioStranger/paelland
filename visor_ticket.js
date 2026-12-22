@@ -54,7 +54,7 @@ function generarTicketPDF(pedido) {
     const tipoEnvioFinal = pedido.tipoEntrega || pedido.entrega;
     if (tipoEnvioFinal === 'domicilio') {
         // Usar el costoEnvio ya calculado y guardado en DB (campo nuevo)
-        if (pedido.costoEnvio != null && pedido.costoEnvio > 0) {
+        if (pedido.costoEnvio != null) {
             costoEnvio = pedido.costoEnvio;
         } else {
             // Fallback para pedidos viejos: recalcular con los campos individuales

@@ -3,7 +3,7 @@
 //  v1.0.0
 // ============================================================
 
-const CACHE_NAME = 'paelland-shell-v1';
+const CACHE_NAME = 'paelland-shell-v2';
 
 // Archivos del "shell" de la app que se pre-cachean al instalar
 const SHELL_ASSETS = [
@@ -15,6 +15,9 @@ const SHELL_ASSETS = [
   '/finanzas',
   '/produccion',
   '/style.css',
+  '/tema.css',
+  '/ui.js',
+  '/gestion-usuarios.js',
   '/visor_ticket.js',
   '/logoPaelland.png',
   '/icon-192.png',

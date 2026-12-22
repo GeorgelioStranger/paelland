@@ -1,0 +1,222 @@
+/* =====================================================
+   TEMA de las páginas internas (el login no lo usa).
+   Se carga al final, después de los estilos de cada página.
+   Usa los colores de siempre, definidos en style.css.
+   ===================================================== */
+:root {
+  --text2: var(--text-muted);
+  --linea: #ebe7e2;
+  --radio: 14px;
+  --menu: 216px;
+}
+
+body { background: var(--bg-main); }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+label { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+
+/* ---------- Menú ---------- */
+.sidebar-nav, .sidebar-nav:hover {
+  width: var(--menu); padding: 24px 14px; align-items: stretch; gap: 4px;
+  background: #fff; border-right: 1px solid var(--linea); box-shadow: none; backdrop-filter: none; overflow-y: auto;
+}
+.nav-marca { padding: 0 8px 20px; }
+.nav-marca img { width: 120px; display: block; margin: 0 auto; }
+.sidebar-nav a, .sidebar-nav:hover a {
+  margin: 0; padding: 11px 12px; gap: 12px; border-radius: 10px; font-size: 1rem; color: #4b5563; justify-content: flex-start;
+}
+.sidebar-nav a svg { width: 22px; height: 22px; flex: none; }
+.sidebar-nav a:hover { background: var(--bg-main); color: var(--brand-black); transform: none; }
+.sidebar-nav a.active { background: var(--brand-red-light); color: var(--brand-red); transform: none; }
+.nav-label { opacity: 1; font-size: 0.95rem; font-weight: 600; }
+
+/* ---------- Página y encabezado ---------- */
+.main-wrapper { margin-left: var(--menu); width: calc(100% - var(--menu)); max-width: 1440px; padding: 28px 36px 48px; min-width: 0; }
+.header { margin-bottom: 24px; gap: 16px; }
+.header h1 { font-size: 1.75rem; line-height: 1.15; }
+.header p { font-size: 0.95rem; margin-top: 4px; }
+#user-profile {
+  background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important;
+  line-height: 1.35; white-space: nowrap;
+}
+#user-name-display { color: var(--brand-black) !important; font-size: 0.95rem !important; }
+#user-profile a { color: var(--text-muted) !important; font-size: 0.85rem !important; text-decoration: underline !important; }
+
+/* ---------- Tarjetas: un solo estilo ---------- */
+.card, .sec-card, .chart-card, .grafica-card, .kpi, .kpi-card, .qbox, .filtros, .filtro-fechas, #alertas-panel, .stats-container, .receta-card, .cliente-card, .empty-message {
+  background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+}
+.card:hover, .kpi-card:hover { box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04); transform: none; }
+.kpi-card:hover { border-color: #d6d0c8; }
+.cliente-card:hover { transform: none; background: #fff; border-color: #d6d0c8; }
+.receta-card, .cliente-card { border-left: 1px solid var(--linea); }
+.empty-message, .empty-msg { padding: 36px 20px; color: var(--text-muted); }
+
+/* Métricas */
+.dashboard, .kpi-grid, .kpis { gap: 12px; margin-bottom: 20px; }
+.dashboard .card, .kpi, .kpi-card, #clientes-kpis .card, #paelleras-kpis .card { padding: 16px 18px; text-align: left; }
+.dashboard .card h3, .kpi h4, .kpi-card h3, #clientes-kpis h3, #paelleras-kpis h3 {
+  text-transform: none; letter-spacing: 0; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;
+}
+.card .value, .kpi .value, .kpi-card .kpi-val { font-size: 1.7rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi-card::before { height: 3px; }
+
+/* ---------- Campos y botones ---------- */
+input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], select, textarea,
+.filtro-group input, .filtro-group select, .form-field input, .form-field select, .form-group input, .form-group select, .filtro-fechas input {
+  border: 1px solid #d9d4cd; border-radius: 10px; background-color: #fff;
+}
+.filtro-group label, .form-field label, .form-group label, .col-hdr, .metric .ml { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+.btn, .btn-filtro, .btn-actualizar, .btn-registrar, .periodo-btn, .add-btn { border-radius: 10px; }
+.btn, .btn-primary, .btn-secondary, .btn-primary:hover, .btn-secondary:hover { box-shadow: none; transform: none; }
+.btn-registrar:hover { background: var(--brand-red-hover); transform: none; }
+.btn-secondary { background: var(--brand-yellow); }
+.btn-ghost { border: 1px solid #d9d4cd; color: var(--text-main); }
+.btn-disabled { opacity: 0.45; filter: none; }
+
+/* ---------- Pestañas ---------- */
+.tabs, .main-wrapper .tabs { gap: 4px; border-bottom: 1px solid var(--linea); padding: 0; margin-bottom: 20px; -webkit-mask-image: none; mask-image: none; }
+.tab, .tab-btn {
+  flex: 0 0 auto; max-width: none; margin: 0; padding: 12px 16px; font-size: 0.95rem; color: var(--text-muted);
+  background: none; border: none; border-bottom: 3px solid transparent; border-radius: 0;
+}
+.tab:hover, .tab-btn:hover { color: var(--brand-black); }
+.tab.active, .tab-btn.active { background: none; color: var(--brand-red); border: none; border-bottom: 3px solid var(--brand-red); }
+#btn-editar-precios { margin-left: auto; color: var(--brand-black); }
+
+/* ---------- Cotizador ---------- */
+.panel.active { gap: 24px; }
+.form-content > .card, .form-content > details, .form-content > .metrics { margin-bottom: 16px; }
+.card h2 { font-size: 1.1rem; border: none; padding: 0; margin-bottom: 16px; }
+.closed-msg, .warn-msg { padding: 8px 12px; }
+.paella-row { border-bottom-color: var(--linea); }
+.paella-nombre { font-size: 1.02rem; }
+.kg-btn { border: 1px solid var(--brand-yellow); border-radius: 10px; }
+.kg-btn:hover { background: var(--brand-yellow); }
+.sub-price { font-variant-numeric: tabular-nums; }
+.toggle-btn { background: #fff; border-color: #d9d4cd; border-radius: 10px; }
+.toggle-btn.active { box-shadow: none; color: #7a5c00; }
+.metrics { gap: 12px; }
+.metric { background: #fff; border-color: var(--linea); border-radius: var(--radio); text-align: left; }
+.qbox { padding: 22px; }
+.qbox .qline { border-bottom-color: var(--linea); font-size: 0.95rem; gap: 12px; }
+.qbox .qline.total { font-size: 1.35rem; margin-top: 8px; padding-top: 16px; }
+details > summary { border-color: var(--linea); border-radius: var(--radio); }
+.summary-card { display: flex; justify-content: space-between; align-items: center; }
+details.card { box-shadow: none; }
+
+/* ---------- Historial de pedidos ---------- */
+.fecha { background: none; border-radius: 0; padding: 0; margin-top: 24px; }
+.fecha h2 { font-size: 1.05rem; color: var(--brand-black); margin-bottom: 10px; }
+.fecha h2::first-letter { text-transform: uppercase; }
+.fecha-ventas { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.fecha-ventas h2 { margin: 0; }
+.main-wrapper .pedido {
+  border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+}
+.main-wrapper .pedido > .p-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0; }
+.pedido .p-nombre { font-size: 1.1rem; color: var(--brand-black); }
+.p-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.main-wrapper .p-badges > span { margin: 0 !important; font-size: 0.78rem !important; font-weight: 600 !important; padding: 3px 10px !important; }
+.p-total { font-size: 1.35rem; font-weight: 800; color: var(--brand-black); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p-meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 14px; font-size: 0.95rem; }
+.p-meta span { overflow-wrap: anywhere; }
+.p-meta b { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+.pedido .detalle-lista { background: var(--bg-main); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 0.92rem; }
+.pedido .detalle-lista ul { margin: 0; padding: 0; list-style: none; }
+.pedido .detalle-lista li { padding: 2px 0; }
+.p-nota { font-size: 0.88rem; color: var(--text-muted); margin-top: 8px; }
+.main-wrapper .pedido > .detalle-lista + div[style*="fef2f2"] { margin-top: 10px; }
+.p-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.main-wrapper .p-acciones button {
+  margin: 0 !important; padding: 9px 14px !important; min-height: 40px; font-size: 0.88rem !important; font-weight: 600; border-radius: 10px;
+}
+.p-acciones .acc { background: #fff; color: var(--text-main); border: 1px solid #d9d4cd; }
+.p-acciones .acc:hover { background: var(--bg-main); }
+.p-acciones .acc-borrar { color: var(--brand-red); margin-left: auto !important; }
+.p-acciones .btn-entregado { background: #15803d; }
+.alerta-item { box-shadow: none; border-left: none; border-radius: 10px; padding: 12px 14px; }
+#alertas-panel, .filtros { padding: 18px; margin-bottom: 20px; }
+.resumen-diario { background: var(--bg-main); border-color: var(--linea); border-radius: var(--radio); }
+.stat, .stat-card, .comparacion-item { box-shadow: none; border-radius: 10px; }
+.modal-content { border-radius: 18px; }
+
+/* Tablas anchas: se deslizan dentro de su tarjeta */
+#prod-tabla-container, #gu-tabla { overflow-x: auto; }
+
+@media (min-width: 769px) {
+  .mobile-only { display: none !important; }
+  .fecha-selector input { width: 190px; }
+}
+
+@media (max-width: 1050px) and (min-width: 769px) {
+  :root { --menu: 84px; }
+  .sidebar-nav, .sidebar-nav:hover { padding: 16px 6px; }
+  .nav-marca img { width: 60px; }
+  .sidebar-nav a, .sidebar-nav:hover a { flex-direction: column; gap: 4px; padding: 10px 2px; }
+  .nav-label { font-size: 0.72rem; }
+}
+
+@media (max-width: 768px) {
+  .main-wrapper { margin-left: 0; width: 100%; padding: 16px 16px calc(100px + var(--safe-area-bottom)); }
+  body:has(#mobile-total-bar) .main-wrapper { padding-bottom: calc(176px + var(--safe-area-bottom)); }
+
+  .sidebar-nav, .sidebar-nav:hover {
+    width: 100%; height: calc(70px + var(--safe-area-bottom)); padding: 6px 4px var(--safe-area-bottom); gap: 0;
+    flex-direction: row; align-items: flex-start; overflow: visible; border: none; border-top: 1px solid var(--linea); border-radius: 0;
+  }
+  .nav-marca { display: none; }
+  .sidebar-nav a, .sidebar-nav:hover a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 0; }
+  .sidebar-nav a.active { background: none; transform: none; }
+  .nav-label { display: block !important; font-size: 0.68rem; }
+
+  .header { margin-bottom: 16px; align-items: flex-start; }
+  .header .mobile-hide { display: block !important; }
+  .header h1 { font-size: 1.35rem; }
+  .header p { display: none; }
+
+  .dashboard, .kpi-grid, .kpis, #clientes-kpis, #paelleras-kpis { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .dashboard .card, .kpi, .kpi-card, #clientes-kpis .card, #paelleras-kpis .card { padding: 14px; border-radius: var(--radio); }
+  .card .value, .kpi .value, .kpi-card .kpi-val { font-size: 1.35rem; overflow-wrap: anywhere; }
+  .card { border-radius: var(--radio); }
+  .filtro-fechas .field { flex: 1 1 40%; min-width: 0; }
+  .graficas { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sec-grid, .charts-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+  .main-wrapper .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 8px; }
+  .main-wrapper .tabs .tab, .main-wrapper .tabs .tab-btn { flex: 0 0 auto; padding: 12px 11px; font-size: 0.92rem; }
+
+  .header:has(#btnTestWhatsapp) { flex-wrap: wrap; }
+  .header:has(#btnTestWhatsapp) > div:last-child { width: 100%; justify-content: space-between; }
+  #btnTestWhatsapp { margin: 0; }
+  .p-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .p-acciones .acc, .p-acciones .btn-entregado { flex: 1 1 auto; }
+  .p-acciones .acc-borrar { margin-left: 0 !important; }
+  .filtros { border-radius: var(--radio); }
+  .filtros .filtro-group { min-width: 0; }
+
+  #mobile-total-bar { bottom: calc(70px + var(--safe-area-bottom) + 8px); left: 12px; right: 12px; border-radius: 16px; }
+  .periodo-tarjeta { gap: 8px; }
+  .fecha-selector .btn { width: 100%; }
+}
+
+/* Finanzas: rango de fechas que no se sale de la pantalla */
+.rango-fechas { display: flex; align-items: center; gap: 8px; }
+.rango-fechas input { width: 150px; padding: 8px 10px; }
+@media (max-width: 768px) {
+  .rango-fechas { width: 100%; flex-wrap: wrap; }
+  .rango-fechas input { flex: 1 1 0; width: auto; min-width: 0; padding: 8px; }
+  .rango-fechas .periodo-btn { width: 100%; }
+}
+
+/* Ajustes de acomodo */
+.panel .row3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.toggle-btn { white-space: nowrap; padding-inline: 8px; }
+.filtro-group { min-width: 128px; }
+@media (max-width: 768px) {
+  .panel .row3 { grid-template-columns: minmax(0, 1fr); }
+  .header:has(#btnTestWhatsapp) > div:last-child { display: contents !important; }
+  .header:has(#btnTestWhatsapp) > .mobile-hide { flex: 1; }
+  #btnTestWhatsapp { order: 3; width: 100%; justify-content: center; }
+}

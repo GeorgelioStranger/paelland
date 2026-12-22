@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
   <style>
     /* Estilos Dashboard Sidebar */
     body {
@@ -265,19 +266,13 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="tema.css">
 </head>
 
 <body>
   <!-- Sidebar de Navegación Fija -->
-  <nav class="sidebar-nav">
-    <a href="/" style="text-decoration:none; font-size:32px;" title="Inicio">🥘<span class="nav-label" style="color:var(--brand-black); font-size:20px;">La Paella</span></a>
-    <a href="/cotizador" title="Registrar Pedido">📝<span class="nav-label">Cotizador</span></a>
-    <a href="/admin" title="Administración">📊<span class="nav-label">Historial</span></a>
-    <a href="/estadisticas" class="active" title="Estadísticas">📈<span class="nav-label">Estadísticas</span></a>
-    <a href="/finanzas" title="Finanzas">💸<span class="nav-label">Finanzas</span></a>
-    <a href="/produccion" title="Producción">🏭<span class="nav-label">Producción</span></a>
-    <a href="#" id="nav-usuarios" title="Usuarios" onclick="abrirGestionUsuarios(); return false;">👥<span class="nav-label">Usuarios</span></a>
-  </nav>
+  <nav class="sidebar-nav" aria-label="Menú principal"></nav>
+  <script>pintarMenu()</script>
 
   <script>
     function cerrarSesion() {
@@ -430,7 +425,7 @@
       throw new Error('No autenticado');
     }
 
-    if (userRole === 'empleado') {
+    if (!tienePermiso('verEstadisticas')) {
       alert('ACCESO DENEGADO 🚫\nNo tienes permisos de Administrador para ver las Estadísticas Financieras.');
       window.location.href = '/cotizador';
       throw new Error('No tienes permisos');
@@ -448,7 +443,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       const uName = document.getElementById('user-name-display');
       if (uName) {
-        uName.innerText = `👋 Bienvenid${userRole === 'admin' ? 'o' : 'a'}, ${localStorage.getItem('user_name') || ''}`;
+        uName.innerText = `Hola, ${localStorage.getItem('user_name') || ''}`;
       }
     });
 
@@ -483,8 +478,8 @@
     // Generar array de fechas entre dos fechas
     function generarRangoFechas(inicioStr, finStr) {
       const fechas = [];
-      let inicio = new Date(inicioStr);
-      let fin = new Date(finStr);
+      let inicio = new Date(inicioStr + 'T12:00:00'); // sin la hora se leía un día antes y faltaba el último día
+      let fin = new Date(finStr + 'T12:00:00');
       if (isNaN(inicio)) inicio = new Date();
       if (isNaN(fin)) fin = new Date();
       inicio.setHours(0, 0, 0, 0);
@@ -510,8 +505,8 @@
         const hoy = new Date();
         const hace30 = new Date();
         hace30.setDate(hoy.getDate() - 29);
-        inicio = hace30.toISOString().split('T')[0];
-        fin = hoy.toISOString().split('T')[0];
+        inicio = fechaLocal(hace30);
+        fin = fechaLocal(hoy);
         document.getElementById('fechaInicio').value = inicio;
         document.getElementById('fechaFin').value = fin;
       }
@@ -743,8 +738,8 @@
         const hoy = new Date();
         const hace30 = new Date();
         hace30.setDate(hoy.getDate() - 29);
-        document.getElementById('fechaInicio').value = hace30.toISOString().split('T')[0];
-        document.getElementById('fechaFin').value = hoy.toISOString().split('T')[0];
+        document.getElementById('fechaInicio').value = fechaLocal(hace30);
+        document.getElementById('fechaFin').value = fechaLocal(hoy);
         actualizarEstadisticas();
         calcularPrediccionDemanda();
       } catch (err) {
@@ -863,7 +858,7 @@
       const semanasHistoricas = {};
       Object.entries(ventasPorFecha).forEach(([fecha, total]) => {
         const d = new Date(fecha + 'T12:00:00');
-        const semanaKey = `${d.getFullYear()}-W${String(Math.ceil((d.getDate() + new Date(d.getFullYear(),d.getMonth(),1).getDay()) / 7)).padStart(2,'0')}`;
+        const semanaKey = fechaLocal(lunesDe(d));
         semanasHistoricas[semanaKey] = (semanasHistoricas[semanaKey] || 0) + total;
       });
       const semanasArr = Object.values(semanasHistoricas);
