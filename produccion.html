@@ -60,7 +60,7 @@
       padding: 8px 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.9rem;
     }
     .btn { border: none; padding: 10px 20px; border-radius: 40px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
-    .btn-primary { background: #D85A30; color: white; }
+    .btn-primary { background: #E32D34; color: white; }
     .btn-primary:hover { background: #b34724; }
     .btn-danger { background: #ef4444; color: white; }
     .btn-danger:hover { background: #dc2626; }
@@ -91,12 +91,12 @@
       background: #f8fafc; border-radius: 16px; padding: 16px; display: flex; justify-content: space-between;
       align-items: center; border: 1px solid #e2e8f0; transition: all 0.2s;
     }
-    .inv-item:hover { border-color: #D85A30; box-shadow: 0 2px 8px rgba(216,90,48,0.1); }
+    .inv-item:hover { border-color: #E32D34; box-shadow: 0 2px 8px rgba(227,45,52,0.1); }
 
     /* Receta card */
     .receta-card {
       background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 5px solid #D85A30;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 5px solid #E32D34;
     }
 
     .empty-msg { text-align: center; color: #9ca3af; padding: 40px; font-size: 1rem; }
@@ -151,15 +151,15 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="produccion">📦 Producción del día</button>
-      <button class="tab-btn" data-tab="recetas">📖 Recetas</button>
-      <button class="tab-btn" data-tab="inventario">📦 Inventario</button>
+      <button class="tab-btn active" data-tab="produccion">Producción del día</button>
+      <button class="tab-btn" data-tab="recetas">Recetas</button>
+      <button class="tab-btn" data-tab="inventario">Inventario</button>
     </div>
 
     <!-- TAB: Producción del día -->
     <div id="tab-produccion" class="tab-content active">
       <div class="fecha-selector">
-        <label style="font-weight:600; color:#4b5563;">📅 Fecha de producción:</label>
+        <label style="font-weight:600; color:#4b5563;">Fecha de producción:</label>
         <input type="date" id="fechaProduccion">
         <button class="btn btn-primary" onclick="calcularProduccion()">Calcular insumos</button>
       </div>
@@ -167,14 +167,14 @@
       <div class="kpis" id="prod-kpis"></div>
 
       <div class="card">
-        <h3>📋 Insumos necesarios vs Inventario</h3>
+        <h3>Insumos necesarios vs Inventario</h3>
         <div id="prod-tabla-container">
           <div class="empty-msg">Selecciona una fecha y presiona "Calcular insumos" para ver los ingredientes necesarios.</div>
         </div>
       </div>
 
       <div class="card">
-        <h3>📦 Pedidos del día seleccionado</h3>
+        <h3>Pedidos del día seleccionado</h3>
         <div id="prod-pedidos-lista">
           <div class="empty-msg">Selecciona una fecha arriba.</div>
         </div>
@@ -184,7 +184,7 @@
     <!-- TAB: Recetas -->
     <div id="tab-recetas" class="tab-content">
       <div class="card">
-        <h3>➕ Crear / Editar Receta</h3>
+        <h3>Crear / Editar Receta</h3>
         <div class="form-row">
           <div class="form-group">
             <label>Nombre de la receta</label>
@@ -199,20 +199,20 @@
           </div>
         </div>
         <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">
-          📏 Define las cantidades <strong>por 1 kilo</strong> de paella (tipo kilo) o <strong>por 1 persona</strong> (tipo evento).
+          Define las cantidades <strong>por 1 kilo</strong> de paella (tipo kilo) o <strong>por 1 persona</strong> (tipo evento).
         </p>
         <div id="receta-ingredientes">
           <!-- Se rellena dinámicamente -->
         </div>
         <div style="display:flex; gap:10px; margin-top:12px;">
-          <button class="btn btn-ghost" onclick="agregarIngredienteForm()">➕ Agregar ingrediente</button>
-          <button class="btn btn-primary" onclick="guardarReceta()">💾 Guardar receta</button>
-          <button class="btn" style="background:#f1f5f9; color:#64748b;" onclick="limpiarFormReceta()">Limpiar</button>
+          <button class="btn btn-ghost" onclick="agregarIngredienteForm()">Agregar ingrediente</button>
+          <button class="btn btn-primary" onclick="guardarReceta()">Guardar receta</button>
+          <button class="btn btn-ghost" onclick="limpiarFormReceta()">Limpiar</button>
         </div>
         <input type="hidden" id="receta-edit-id" value="">
       </div>
 
-      <h3 style="margin-bottom:16px;">📖 Recetas guardadas</h3>
+      <h3 style="margin-bottom:16px;">Recetas guardadas</h3>
       <div id="recetas-lista">
         <div class="empty-msg">Cargando recetas...</div>
       </div>
@@ -221,7 +221,7 @@
     <!-- TAB: Inventario -->
     <div id="tab-inventario" class="tab-content">
       <div class="card">
-        <h3>➕ Actualizar Inventario</h3>
+        <h3>Actualizar Inventario</h3>
         <div class="form-row">
           <div class="form-group">
             <label>Ingrediente</label>
@@ -241,11 +241,11 @@
               <option value="pzas">pzas</option>
             </select>
           </div>
-          <button class="btn btn-primary" onclick="actualizarInventario()" style="align-self:flex-end;">💾 Guardar</button>
+          <button class="btn btn-primary" onclick="actualizarInventario()" style="align-self:flex-end;">Guardar</button>
         </div>
       </div>
 
-      <h3 style="margin-bottom:16px;">📦 Stock actual</h3>
+      <h3 style="margin-bottom:16px;">Stock actual</h3>
       <div id="inventario-lista" class="inv-grid">
         <div class="empty-msg" style="grid-column: 1/-1;">Cargando inventario...</div>
       </div>
@@ -265,7 +265,7 @@
       throw new Error('No autenticado');
     }
     if (!tienePermiso('verProduccion')) {
-      alert('ACCESO DENEGADO 🚫\nNo tienes permisos para la sección de Producción.');
+      alert('ACCESO DENEGADO \nNo tienes permisos para la sección de Producción.');
       window.location.href = '/cotizador';
       throw new Error('No tienes permisos');
     }
@@ -313,7 +313,7 @@
             <option value="ml" ${ing.unidad==='ml'?'selected':''}>ml</option>
             <option value="pzas" ${ing.unidad==='pzas'?'selected':''}>pzas</option>
           </select>
-          <button class="btn btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="ingredientesFormTemp.splice(${i},1); renderIngredientesForm();">✕</button>
+          <button class="btn-icono" aria-label="Eliminar" onclick="ingredientesFormTemp.splice(${i},1); renderIngredientesForm();">✕</button>
         </div>
       `).join('');
     }
@@ -350,7 +350,7 @@
           body: JSON.stringify(body)
         });
         if (!res.ok) throw new Error();
-        alert(editId ? 'Receta actualizada ✅' : 'Receta guardada ✅');
+        alert(editId ? 'Receta actualizada ' : 'Receta guardada ');
         limpiarFormReceta();
         await cargarRecetas();
       } catch (e) { alert('Error al guardar receta.'); }
@@ -383,7 +383,7 @@
         return;
       }
       container.innerHTML = todasRecetas.map(r => {
-        const tipo = r.tipo === 'kilo' ? '⚖️ Por kilo' : '👥 Por persona';
+        const tipo = r.tipo === 'kilo' ? 'Por kilo' : 'Por persona';
         const unidadRef = r.tipo === 'kilo' ? 'por 1 kg de paella' : 'por 1 persona';
         const ingredientes = (r.ingredientes || []).map(i =>
           `<span style="background:#f1f5f9; padding:3px 10px; border-radius:20px; font-size:0.82rem; display:inline-block; margin:3px 4px 3px 0;">${esc(i.nombre)}: ${i.cantidad} ${i.unidad}</span>`
@@ -391,12 +391,12 @@
         return `<div class="receta-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
-              <strong style="font-size:1.15rem; color:#D85A30;">${esc(r.nombre)}</strong>
-              <span style="background:#eff6ff; color:#1e40af; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700; margin-left:10px;">${tipo}</span>
+              <strong style="font-size:1.15rem; color:var(--brand-black);">${esc(r.nombre)}</strong>
+              <span style="background:#f5f5f7; color:var(--text-muted); padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700; margin-left:10px;">${tipo}</span>
             </div>
             <div style="display:flex; gap:8px;">
-              <button class="btn" style="background:#eff6ff; color:#3b82f6; padding:6px 14px; font-size:0.85rem;" onclick="editarReceta('${r._id}')">✏️ Editar</button>
-              <button class="btn btn-danger" style="padding:6px 14px; font-size:0.85rem;" onclick="eliminarReceta('${r._id}')">🗑</button>
+              <button class="btn btn-ghost btn-chico" onclick="editarReceta('${r._id}')">Editar</button>
+              <button class="btn-icono" aria-label="Eliminar" onclick="eliminarReceta('${r._id}')">${ICONO_BORRAR}</button>
             </div>
           </div>
           <div style="font-size:0.82rem; color:#64748b; margin-bottom:8px;">Cantidades ${unidadRef}:</div>
@@ -446,10 +446,10 @@
         return `<div class="inv-item">
           <div>
             <div style="font-weight:700; font-size:1rem; color:#1e293b;">${esc(item.ingrediente)}</div>
-            <div style="font-size:1.5rem; font-weight:800; color:#D85A30; margin-top:4px;">${item.cantidadDisponible} ${item.unidad}</div>
+            <div style="font-size:1.5rem; font-weight:800; color:var(--brand-black); margin-top:4px;">${item.cantidadDisponible} ${item.unidad}</div>
             ${fechaAct ? `<div style="font-size:0.75rem; color:#9ca3af; margin-top:2px;">Act: ${fechaAct}</div>` : ''}
           </div>
-          <button class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="eliminarInventario(todoInventario[${idx}].ingrediente)">🗑</button>
+          <button class="btn-icono" aria-label="Eliminar" onclick="eliminarInventario(todoInventario[${idx}].ingrediente)">${ICONO_BORRAR}</button>
         </div>`;
       }).join('');
     }
@@ -475,10 +475,10 @@
       }, 0);
 
       document.getElementById('prod-kpis').innerHTML = `
-        <div class="kpi"><h4>📦 Pedidos del día</h4><div class="value">${pedidosTodos.length}</div></div>
-        <div class="kpi"><h4>⏳ Pendientes</h4><div class="value" style="color:#f59e0b;">${pedidosConfirmados.length}</div></div>
-        <div class="kpi"><h4>👥 Personas</h4><div class="value">${totalPersonas}</div></div>
-        <div class="kpi"><h4>⚖️ Kilos</h4><div class="value">${totalKilos.toFixed(1)}</div></div>
+        <div class="kpi"><h4>Pedidos del día</h4><div class="value">${pedidosTodos.length}</div></div>
+        <div class="kpi"><h4>Pendientes</h4><div class="value" style="color:#f59e0b;">${pedidosConfirmados.length}</div></div>
+        <div class="kpi"><h4>Personas</h4><div class="value">${totalPersonas}</div></div>
+        <div class="kpi"><h4>Kilos</h4><div class="value">${totalKilos.toFixed(1)}</div></div>
       `;
 
       // Calcular insumos necesarios
@@ -524,7 +524,7 @@
       if (insumosArr.length === 0 && pedidosTodos.length === 0) {
         tablaContainer.innerHTML = '<div class="empty-msg">No hay pedidos para esta fecha.</div>';
       } else if (insumosArr.length === 0) {
-        tablaContainer.innerHTML = `<div class="empty-msg">Hay ${pedidosTodos.length} pedido(s) pero no hay recetas que coincidan con los platillos. Crea tus recetas en la pestaña "📖 Recetas".</div>`;
+        tablaContainer.innerHTML = `<div class="empty-msg">Hay ${pedidosTodos.length} pedido(s) pero no hay recetas que coincidan con los platillos. Crea tus recetas en la pestaña "Recetas".</div>`;
       } else {
         let html = `<table class="prod-table">
           <thead><tr><th>Ingrediente</th><th>Necesario</th><th>Disponible</th><th>Status</th><th>Faltante</th></tr></thead><tbody>`;
@@ -536,11 +536,11 @@
 
           let statusHtml = '';
           if (faltante === 0) {
-            statusHtml = `<span class="status-ok">✅ OK</span>`;
+            statusHtml = `<span class="status-ok">OK</span>`;
           } else if (disponible > 0) {
-            statusHtml = `<span class="status-warn">⚠️ Faltan ${faltante.toFixed(1)} ${ins.unidad}</span>`;
+            statusHtml = `<span class="status-warn">Faltan ${faltante.toFixed(1)} ${ins.unidad}</span>`;
           } else {
-            statusHtml = `<span class="status-danger">🔴 Sin stock</span>`;
+            statusHtml = `<span class="status-danger">Sin stock</span>`;
           }
 
           html += `<tr>
@@ -570,7 +570,7 @@
           const statusClass = p.status === 'Entregado' ? 'status-ok' : p.status === 'En proceso' ? 'status-warn' : 'status-danger';
           return `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; gap:8px;">
             <div>
-              <strong style="color:#D85A30;">${esc(p.nombre || 'Sin nombre')}</strong>
+              <strong style="color:var(--brand-black);">${esc(p.nombre || 'Sin nombre')}</strong>
               <span class="${statusClass}" style="margin-left:10px;">${p.status}</span>
               <div style="font-size:0.85rem; color:#64748b; margin-top:4px;">${esc(items || 'Sin detalle')}</div>
             </div>

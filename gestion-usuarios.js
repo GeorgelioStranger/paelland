@@ -19,10 +19,10 @@
   <div id="modalGestionUsuarios" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9000; align-items:center; justify-content:center; padding:20px;">
     <div style="background:white; border-radius:20px; padding:30px; width:100%; max-width:720px; max-height:90vh; overflow-y:auto; position:relative;">
       <button onclick="cerrarGestionUsuarios()" style="position:absolute; top:16px; right:20px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:#9ca3af;">×</button>
-      <h2 style="margin:0 0 4px 0; font-size:1.3rem;">👥 Gestión de Usuarios</h2>
+      <h2 style="margin:0 0 4px 0; font-size:1.3rem;">Gestión de Usuarios</h2>
       <p style="color:#6b7280; font-size:0.88rem; margin:0 0 18px 0;">Administra quién puede acceder al sistema y qué puede ver.</p>
 
-      <button onclick="gu_abrirForm(null)" style="background:#D85A30; color:white; border:none; padding:9px 20px; border-radius:10px; font-weight:600; cursor:pointer; margin-bottom:16px; font-size:0.9rem;">+ Nuevo usuario</button>
+      <button onclick="gu_abrirForm(null)" style="background:#E32D34; color:white; border:none; padding:9px 20px; border-radius:10px; font-weight:600; cursor:pointer; margin-bottom:16px; font-size:0.9rem;">+ Nuevo usuario</button>
 
       <div id="gu-tabla"></div>
 
@@ -60,7 +60,7 @@
           </div>
         </div>
         <div style="display:flex; gap:10px;">
-          <button onclick="gu_guardar()" style="background:#D85A30; color:white; border:none; padding:9px 22px; border-radius:8px; font-weight:600; cursor:pointer;">Guardar</button>
+          <button onclick="gu_guardar()" style="background:#E32D34; color:white; border:none; padding:9px 22px; border-radius:8px; font-weight:600; cursor:pointer;">Guardar</button>
           <button onclick="gu_cancelarForm()" style="background:#e5e7eb; color:#374151; border:none; padding:9px 22px; border-radius:8px; font-weight:600; cursor:pointer;">Cancelar</button>
         </div>
         <p id="gu-error" style="color:#ef4444; font-size:0.83rem; margin-top:10px; display:none;"></p>
@@ -127,8 +127,8 @@
           </label>
         </td>
         <td style="padding:9px 8px;white-space:nowrap;">
-          <button onclick="gu_abrirForm('${u._id}')" style="background:#8b5cf6;color:white;border:none;padding:4px 11px;border-radius:6px;cursor:pointer;font-size:0.8rem;margin-right:4px;">✏️</button>
-          <button onclick="gu_eliminar('${u._id}', this.closest('tr').cells[0].textContent)" style="background:#ef4444;color:white;border:none;padding:4px 11px;border-radius:6px;cursor:pointer;font-size:0.8rem;">🗑</button>
+          <button onclick="gu_abrirForm('${u._id}')" class="btn btn-ghost btn-chico">Editar</button>
+          <button onclick="gu_eliminar('${u._id}', this.closest('tr').cells[0].textContent)" class="btn-icono" aria-label="Eliminar">${ICONO_BORRAR}</button>
         </td>
       </tr>`).join('');
 

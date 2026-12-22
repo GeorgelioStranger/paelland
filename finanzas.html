@@ -472,12 +472,12 @@
     </div>
 
     <!-- Filtros de período -->
-    <div
-      style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:24px; background:white; padding:14px 18px; border-radius:14px; border:1px solid var(--linea);">
-      <strong style="color:#374151; font-size:0.9rem; margin-right:4px;">Período:</strong>
-      <button class="periodo-btn active" id="btn-hoy" onclick="seleccionarPeriodo('hoy', this)">📅 Hoy</button>
-      <button class="periodo-btn" id="btn-semana" onclick="seleccionarPeriodo('semana', this)">🗓 Semana</button>
-      <button class="periodo-btn" id="btn-mes" onclick="seleccionarPeriodo('mes', this)">📆 Mes</button>
+    <div class="card barra-periodo">
+      <div class="segmentos">
+      <button class="periodo-btn active" id="btn-hoy" onclick="seleccionarPeriodo('hoy', this)">Hoy</button>
+      <button class="periodo-btn" id="btn-semana" onclick="seleccionarPeriodo('semana', this)">Semana</button>
+      <button class="periodo-btn" id="btn-mes" onclick="seleccionarPeriodo('mes', this)">Mes</button>
+      </div>
       
       <div
         class="rango-fechas">
@@ -486,10 +486,10 @@
         <span style="color:#9ca3af; font-size:0.85rem;">&#8594;</span>
         <input type="date" id="fin-hasta"
           aria-label="Fecha">
-        <button class="periodo-btn" style="padding:5px 14px; font-size:0.8rem; margin:0;"
+        <button class="btn btn-ghost btn-chico"
           onclick="seleccionarPeriodo('rango', null)">Buscar</button>
       </div>
-      <button class="periodo-btn" style="background:#1e6f3f; color:white; border-color:#1e6f3f; margin-left:auto; display:flex; align-items:center; gap:6px;" onclick="exportarFinanzasExcel()">
+      <button class="btn btn-ghost btn-excel" onclick="exportarFinanzasExcel()">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         Exportar Excel
       </button>
@@ -500,22 +500,22 @@
     <div id="kpi-section" style="display:none;">
       <div class="kpi-grid">
         <div class="kpi-card kpi-ingresos" onclick="scrollToCharts()" style="cursor:pointer;">
-          <h3>💰 Ingresos Brutos</h3>
+          <h3>Ingresos Brutos</h3>
           <div class="kpi-val" id="kpi-ingresos">$0</div>
           <div style="font-size:0.75rem; color:#94a3b8; font-weight:600; margin-top:4px;">Ver detalles →</div>
         </div>
         <div class="kpi-card kpi-gastos" onclick="scrollToGastos()" style="cursor:pointer;">
-          <h3>📉 Total Gastos</h3>
+          <h3>Total Gastos</h3>
           <div class="kpi-val" id="kpi-gastos" style="color:#ef4444;">$0</div>
           <div style="font-size:0.75rem; color:#94a3b8; font-weight:600; margin-top:4px;">Ver desglose →</div>
         </div>
         <div class="kpi-card kpi-utilidad" onclick="scrollToCharts()" style="cursor:pointer;">
-          <h3>✅ Utilidad Neta</h3>
+          <h3>Utilidad Neta</h3>
           <div class="kpi-val" id="kpi-utilidad" style="color:#10b981;">$0</div>
           <div style="font-size:0.75rem; color:#94a3b8; font-weight:600; margin-top:4px;">Ver balance →</div>
         </div>
         <div class="kpi-card kpi-margen" onclick="scrollToCharts()" style="cursor:pointer;">
-          <h3>📈 Margen %</h3>
+          <h3>Margen %</h3>
           <div class="kpi-val" id="kpi-margen" style="color:#8b5cf6;">0%</div>
           <div style="font-size:0.75rem; color:#94a3b8; font-weight:600; margin-top:4px;">Ver tendencia →</div>
         </div>
@@ -526,7 +526,7 @@
     <div class="sec-grid" id="seccion-registro-gastos">
       <!-- Formulario -->
       <div class="sec-card">
-        <h3>➕ Registrar Gasto</h3>
+        <h3>Registrar Gasto</h3>
         <div class="form-field">
           <label>Descripción</label>
           <input type="text" id="gasto-desc" placeholder="Ej. Arroz cocido">
@@ -549,9 +549,9 @@
         </div>
 
         <!-- Campos extra para Insumos -->
-        <div id="insumo-fields" style="display: block; background: #fff7ed; padding: 16px; border-radius: 12px; border: 1.5px dashed #fed7aa; margin-bottom: 16px; animation: slideDown 0.3s ease;">
-          <h4 style="font-size: 0.8rem; color: #9a3412; margin: 0 0 10px 0; display: flex; align-items: center; gap: 6px;">
-            📦 Integración con Inventario
+        <div id="insumo-fields" class="grupo">
+          <h4 class="grupo-t">
+            Sumar al inventario
           </h4>
           <div class="form-field">
             <label>Nombre del ingrediente (en inventario)</label>
@@ -578,12 +578,12 @@
           <label>Fecha</label>
           <input type="date" id="gasto-fecha">
         </div>
-        <button class="btn-registrar" onclick="registrarGasto()">➕ Registrar Gasto</button>
+        <button class="btn-registrar" onclick="registrarGasto()">Registrar Gasto</button>
       </div>
 
       <!-- Lista de gastos -->
       <div class="sec-card" id="gastos-lista-card">
-        <h3>🗓 Gastos del período <span id="gastos-total-badge"
+        <h3>Gastos del período <span id="gastos-total-badge"
             style="font-size:0.85rem; font-weight:600; color:#ef4444;"></span></h3>
         <div id="gastos-lista" style="max-height:380px; overflow-y:auto;">
           <div style="color:#9ca3af; text-align:center; padding:30px;">Cargando...</div>
@@ -593,7 +593,7 @@
 
     <!-- Sueldos -->
     <div class="sec-card" id="seccion-sueldos" style="margin-bottom:24px;">
-      <h3>👨‍🍳 Sueldos de empleados</h3>
+      <h3>Sueldos de empleados</h3>
       <p style="font-size:0.88rem; color:#64748b; margin-bottom:16px;">Registra un pago cuando lo necesites y por la cantidad que quieras. Se suma solo a los gastos.</p>
       <div class="sueldos-grid" id="sueldos-empleados"></div>
       <h4 style="margin:20px 0 8px;">Últimos pagos</h4>
@@ -603,11 +603,11 @@
     <!-- Gráficas solo admin al final -->
     <div class="charts-grid" id="charts-section" style="display:none;">
       <div class="chart-card">
-        <h3>📊 Ingresos vs Gastos por día</h3>
+        <h3>Ingresos vs Gastos por día</h3>
         <canvas id="chartFinanzas" height="120"></canvas>
       </div>
       <div class="chart-card">
-        <h3>🥧 Gastos por categoría</h3>
+        <h3>Gastos por categoría</h3>
         <canvas id="chartCategorias"></canvas>
       </div>
     </div>
@@ -789,7 +789,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="gasto-monto">-$${(g.monto || 0).toLocaleString('es-MX')}</span>
-            ${userRole === 'admin' ? `<button class="btn-del" onclick="eliminarGasto('${g._id}')" title="Eliminar">🗑</button>` : ''}
+            ${userRole === 'admin' ? `<button class="btn-del" onclick="eliminarGasto('${g._id}')" title="Eliminar">${ICONO_BORRAR}</button>` : ''}
           </div>
         </div>`).join('');
       document.getElementById('gastos-lista').innerHTML = html;
@@ -899,7 +899,7 @@
         <div class="gasto-item">
           <div><strong>${escapeHtml(p.descripcion)}</strong><div style="font-size:0.78rem; color:#9ca3af;">${escapeHtml(p.fecha || '')}</div></div>
           <div style="display:flex; align-items:center; gap:8px;"><span class="gasto-monto">${pesos(p.monto)}</span>
-            <button class="btn-del" onclick="eliminarGasto('${p._id}')" title="Eliminar">🗑</button></div>
+            <button class="btn-del" onclick="eliminarGasto('${p._id}')" title="Eliminar">${ICONO_BORRAR}</button></div>
         </div>`).join('') || '<div style="color:#9ca3af;">Todavía no hay pagos registrados.</div>';
     }
 
@@ -1013,7 +1013,7 @@
         const margen = ingresos > 0 ? ((utilidad / ingresos) * 100).toFixed(1) : 0;
 
         // Helpers de estilo
-        const ROJO     = { rgb: 'D85A30' };
+        const ROJO     = { rgb: 'E32D34' };
         const BLANCO   = { rgb: 'FFFFFF' };
         const GRIS     = { rgb: 'F1F5F9' };
         const VERDE_BG = { rgb: 'D1FAE5' };
@@ -1028,7 +1028,7 @@
         const sSub     = () => ({ font: { italic: true, color: { rgb: '64748B' }, sz: 10 }, fill: { fgColor: GRIS }, alignment: { horizontal: 'center' } });
         const sHeader  = () => ({ font: { bold: true, color: BLANCO, sz: 11 }, fill: { fgColor: ROJO }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } });
         const sSeccion = (bg, fg) => ({ font: { bold: true, color: { rgb: fg }, sz: 11 }, fill: { fgColor: { rgb: bg } }, alignment: { horizontal: 'left' } });
-        const sTotal   = () => ({ font: { bold: true, sz: 11 }, fill: { fgColor: TOTAL_BG }, alignment: { horizontal: 'right' }, border: { top: { style: 'thin', color: { rgb: 'D85A30' } } } });
+        const sTotal   = () => ({ font: { bold: true, sz: 11 }, fill: { fgColor: TOTAL_BG }, alignment: { horizontal: 'right' }, border: { top: { style: 'thin', color: { rgb: 'E32D34' } } } });
         const sMoneda  = (bgRgb, fgRgb) => {
           const s = { alignment: { horizontal: 'right' } };
           if (bgRgb) { s.fill = { fgColor: { rgb: bgRgb } }; s.font = { color: { rgb: fgRgb } }; }

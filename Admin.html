@@ -112,7 +112,7 @@
     .subtitulo {
       color: #5a6874;
       margin-bottom: 1.5rem;
-      border-left: 3px solid #D85A30;
+      border-left: 3px solid #E32D34;
       padding-left: 12px;
     }
 
@@ -160,7 +160,7 @@
     }
 
     .btn-filtro {
-      background: #D85A30;
+      background: #E32D34;
       color: white;
       border: none;
       padding: 8px 16px;
@@ -246,7 +246,7 @@
 
     .resumen-diario h3 {
       margin: 0 0 16px 0;
-      color: #D85A30;
+      color: #E32D34;
     }
 
     .resumen-fecha {
@@ -277,7 +277,7 @@
     .stat-card .big-number {
       font-size: 1.8rem;
       font-weight: bold;
-      color: #D85A30;
+      color: #E32D34;
     }
 
     .comparacion {
@@ -340,12 +340,12 @@
       margin-bottom: 16px;
       padding: 18px 20px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      border-left: 6px solid #D85A30;
+      border-left: 6px solid #E32D34;
     }
 
     .pedido strong {
       font-size: 1.1rem;
-      color: #D85A30;
+      color: #E32D34;
     }
 
     .badge {
@@ -424,7 +424,7 @@
       margin-bottom: 24px;
       padding: 20px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border-left: 6px solid #D85A30;
+      border-left: 6px solid #E32D34;
       cursor: pointer;
     }
 
@@ -443,7 +443,7 @@
     .cliente-nombre {
       font-size: 1.3rem;
       font-weight: bold;
-      color: #D85A30;
+      color: #E32D34;
     }
 
     .cliente-telefono {
@@ -489,7 +489,7 @@
 
     .pedido-total {
       font-weight: bold;
-      color: #D85A30;
+      color: #E32D34;
     }
 
     .ver-detalle {
@@ -606,7 +606,7 @@
     }
 
     .btn-agregar {
-      background: #D85A30;
+      background: #E32D34;
       color: white;
       margin-top: 8px;
     }
@@ -732,7 +732,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      border-left: 6px solid #D85A30;
+      border-left: 6px solid #E32D34;
       animation: toastIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards, toastOut 0.5s 4.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
       transform: translateX(120%);
     }
@@ -965,7 +965,7 @@
       document.getElementById('modalResumenWA').style.display = 'none';
       const btn = document.getElementById('btnTestWhatsapp');
       btn.disabled = true;
-      btn.textContent = '⏳ Enviando...';
+      btn.textContent = 'Enviando...';
       try {
         const token = localStorage.getItem('auth_token');
         const res = await fetch('/whatsapp/test', {
@@ -979,20 +979,20 @@
         const data = await res.json();
         if (data.ok) {
           const label = tipo === 'hoy' ? 'de hoy' : 'de mañana';
-          btn.textContent = '✅ ¡Enviado!';
+          btn.textContent = '¡Enviado!';
           btn.style.background = '#16a34a';
-          showToast(`Resumen ${label} enviado por WhatsApp 📲`, 'success');
+          showToast(`Resumen ${label} enviado por WhatsApp `, 'success');
         } else {
           throw new Error(data.error || 'Error desconocido');
         }
       } catch (err) {
-        btn.textContent = '❌ Error';
+        btn.textContent = 'Error';
         btn.style.background = '#dc2626';
         showToast('Error al enviar WhatsApp: ' + err.message, 'error');
       } finally {
         setTimeout(() => {
           btn.disabled = false;
-          btn.textContent = '📲 Enviar resumen';
+          btn.textContent = 'Enviar resumen';
           btn.style.background = '#25D366';
         }, 3000);
       }
@@ -1006,11 +1006,8 @@
         <p>Control de pedidos, ventas en sitio y gestión operativa</p>
       </div>
       <div style="display:flex; align-items:center; gap:12px;">
-        <button id="btnTestWhatsapp" onclick="abrirModalResumenWA()" style="display:flex; align-items:center; gap:8px; background:#25D366; color:white; border:none;
-                 padding:10px 18px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;
-                 box-shadow: 0 4px 6px -1px rgba(37,211,102,0.3); transition: all 0.2s;"
-          onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-          📲 Enviar resumen
+        <button id="btnTestWhatsapp" onclick="abrirModalResumenWA()" class="btn btn-ghost">
+          Enviar resumen
         </button>
         <div id="user-profile"
           style="text-align:right; font-size:14px; color:var(--text-muted); background: white; padding: 10px 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border-light);">
@@ -1024,7 +1021,7 @@
 
     <!-- ===== PANEL ALERTAS INTELIGENTES (solo admin) ===== -->
     <div id="alertas-panel">
-      <h2>🔔 Alertas Inteligentes</h2>
+      <h2>Alertas</h2>
       <div class="alertas-grid" id="alertas-lista">
         <div style="color:#9ca3af; font-size:0.85rem; padding: 10px;">Cargando alertas...</div>
       </div>
@@ -1036,46 +1033,46 @@
     <!-- Filtros -->
     <div class="filtros-mobile-header mobile-only"
       onclick="document.querySelector('.filtros').classList.toggle('expanded')">
-      <span>🔍 Filtrar y Buscar</span>
+      <span>Filtrar y Buscar</span>
       <span class="indicator">▼</span>
     </div>
     <div class="filtros">
-      <div class="filtro-group"><label>🔍 Cliente / Teléfono</label><input type="text" id="filtroTexto"
+      <div class="filtro-group"><label>Cliente / Teléfono</label><input type="text" id="filtroTexto"
           placeholder="Nombre o teléfono..."></div>
-      <div class="filtro-group"><label>📅 Desde</label><input type="date" id="filtroFechaDesde"></div>
-      <div class="filtro-group"><label>📅 Hasta</label><input type="date" id="filtroFechaHasta"></div>
-      <div class="filtro-group"><label>🍽 Tipo</label><select id="filtroTipo">
+      <div class="filtro-group"><label>Desde</label><input type="date" id="filtroFechaDesde"></div>
+      <div class="filtro-group"><label>Hasta</label><input type="date" id="filtroFechaHasta"></div>
+      <div class="filtro-group"><label>Tipo</label><select id="filtroTipo">
           <option value="">Todos</option>
           <option value="kilo">Kilo</option>
           <option value="evento">Evento</option>
           <option value="venta_directa">Venta directa</option>
         </select></div>
-      <div class="filtro-group"><label>📌 Estado</label><select id="filtroEstado">
+      <div class="filtro-group"><label>Estado</label><select id="filtroEstado">
           <option value="">Todos</option>
           <option value="Pendiente">Pendiente</option>
           <option value="En proceso">En proceso</option>
           <option value="Entregado">Entregado</option>
         </select></div>
-      <div class="filtro-group"><label>💳 Pago</label><select id="filtroMetodoPago">
+      <div class="filtro-group"><label>Pago</label><select id="filtroMetodoPago">
           <option value="">Todos</option>
-          <option value="Efectivo">💵 Efectivo</option>
-          <option value="Tarjeta">💳 Tarjeta</option>
-          <option value="Transferencia">🏦 Transferencia</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta">Tarjeta</option>
+          <option value="Transferencia">Transferencia</option>
         </select></div>
       <div class="filtro-group botones-filtro">
         <button class="btn-filtro" id="btnAplicarFiltros">Aplicar filtros</button>
         <button class="btn-filtro btn-limpiar" id="btnLimpiarFiltros">Limpiar</button>
-        <button class="btn-filtro btn-excel" id="btnExportarCSV" style="margin-left: auto;">📊 Exportar Excel</button>
+        <button class="btn-filtro btn-excel" id="btnExportarCSV">Exportar Excel</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="activos">📋 <span class="tab-label">Activos</span></button>
-      <button class="tab-btn" data-tab="ventasdirectas">🏪 <span class="tab-label">Local</span></button>
-      <button class="tab-btn" data-tab="historial">📦 <span class="tab-label">Entregados</span></button>
-      <button class="tab-btn" data-tab="paelleras">🫕 <span class="tab-label">Paelleras</span></button>
-      <button class="tab-btn" data-tab="estadisticas">📊 <span class="tab-label">Estadísticas</span></button>
-      <button class="tab-btn" data-tab="clientes">👥 <span class="tab-label">Clientes</span></button>
+      <button class="tab-btn active" data-tab="activos"><span class="tab-label">Activos</span></button>
+      <button class="tab-btn" data-tab="ventasdirectas"><span class="tab-label">Local</span></button>
+      <button class="tab-btn" data-tab="historial"><span class="tab-label">Entregados</span></button>
+      <button class="tab-btn" data-tab="paelleras"><span class="tab-label">Paelleras</span></button>
+      <button class="tab-btn" data-tab="estadisticas"><span class="tab-label">Estadísticas</span></button>
+      <button class="tab-btn" data-tab="clientes"><span class="tab-label">Clientes</span></button>
     </div>
 
     <div id="tab-ventasdirectas" class="tab-content" style="display:none;">
@@ -1092,19 +1089,19 @@
     <div id="tab-historial" class="tab-content" style="display:none;">
       <div class="dashboard">
         <div class="card">
-          <h3>💰 Ventas totales (entregados)</h3>
+          <h3>Ventas totales (entregados)</h3>
           <div class="value" id="totalVentas">$0</div>
         </div>
         <div class="card">
-          <h3>📦 Pedidos activos</h3>
+          <h3>Pedidos activos</h3>
           <div class="value" id="totalActivos">0</div>
         </div>
         <div class="card">
-          <h3>📈 Ticket promedio (entregados)</h3>
+          <h3>Ticket promedio (entregados)</h3>
           <div class="value" id="promedio">$0</div>
         </div>
         <div class="card">
-          <h3>✅ Entregados totales</h3>
+          <h3>Entregados totales</h3>
           <div class="value" id="totalEntregados">0</div>
         </div>
       </div>
@@ -1114,17 +1111,17 @@
     <div id="tab-estadisticas" class="tab-content" style="display:none;">
       <div class="stats-container">
         <div class="resumen-diario">
-          <h3>📅 Resumen del día (comparativa: pedidos vs ventas directas)</h3>
+          <h3>Resumen del día (comparativa: pedidos vs ventas directas)</h3>
           <div class="resumen-fecha"><label>Selecciona fecha: </label><input type="date" id="resumenFecha" value="">
           </div>
           <div id="resumenStats"></div>
         </div>
         <div class="graficas">
           <div class="grafica-card">
-            <h3>💰 Ventas por día (entregados)</h3><canvas id="chartVentas"></canvas>
+            <h3>Ventas por día (entregados)</h3><canvas id="chartVentas"></canvas>
           </div>
           <div class="grafica-card">
-            <h3>📦 Pedidos entregados por día</h3><canvas id="chartPedidos"></canvas>
+            <h3>Pedidos entregados por día</h3><canvas id="chartPedidos"></canvas>
           </div>
         </div>
       </div>
@@ -1150,19 +1147,19 @@
       <div id="gastos-kpi-admin" style="display:none; margin-bottom:20px;">
         <div class="dashboard">
           <div class="card">
-            <h3>💰 Ingresos (período)</h3>
+            <h3>Ingresos (período)</h3>
             <div class="value" id="gasto-kpi-ingresos">$0</div>
           </div>
           <div class="card">
-            <h3>📉 Gastos (período)</h3>
+            <h3>Gastos (período)</h3>
             <div class="value" style="color:#ef4444;" id="gasto-kpi-gastos">$0</div>
           </div>
           <div class="card">
-            <h3>✅ Utilidad Neta</h3>
+            <h3>Utilidad Neta</h3>
             <div class="value" style="color:#10b981;" id="gasto-kpi-utilidad">$0</div>
           </div>
           <div class="card">
-            <h3>📈 Margen %</h3>
+            <h3>Margen %</h3>
             <div class="value" style="color:#3b82f6;" id="gasto-kpi-margen">0%</div>
           </div>
         </div>
@@ -1172,11 +1169,11 @@
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:20px;">
         <strong style="color:#4b5563; font-size:0.9rem;">Período:</strong>
         <button class="btn-filtro gasto-periodo-btn" style="padding:6px 14px; font-size:0.85rem;"
-          onclick="filtrarGastosPeriodo('hoy')">📅 Hoy</button>
+          onclick="filtrarGastosPeriodo('hoy')">Hoy</button>
         <button class="btn-filtro gasto-periodo-btn" style="padding:6px 14px; font-size:0.85rem;"
-          onclick="filtrarGastosPeriodo('semana')">🗓 Semana</button>
+          onclick="filtrarGastosPeriodo('semana')">Semana</button>
         <button class="btn-filtro gasto-periodo-btn" style="padding:6px 14px; font-size:0.85rem;"
-          onclick="filtrarGastosPeriodo('mes')">📆 Mes</button>
+          onclick="filtrarGastosPeriodo('mes')">Mes</button>
         <span style="color:#9ca3af; font-size:0.85rem;">o rango:</span>
         <input type="date" id="gastos-desde"
           style="border-radius:20px; border:1px solid #cbd5e1; padding:5px 10px; font-size:0.85rem;">
@@ -1190,7 +1187,7 @@
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; align-items:start;">
         <!-- Formulario -->
         <div class="card">
-          <h3 style="margin-top:0;">➕ Registrar Gasto</h3>
+          <h3 style="margin-top:0;">Registrar Gasto</h3>
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div>
               <label style="font-size:0.8rem; font-weight:600; color:#4b5563;">DESCRIPCIÓN</label>
@@ -1219,15 +1216,15 @@
               <input type="date" id="gasto-fecha"
                 style="width:100%; border-radius:20px; border:1px solid #cbd5e1; padding:8px 14px; box-sizing:border-box; margin-top:4px;">
             </div>
-            <button class="btn-filtro" style="padding:12px; font-size:1rem; border-radius:14px; background:#D85A30;"
-              onclick="registrarGasto()">➕ Registrar Gasto</button>
+            <button class="btn-filtro" style="padding:12px; font-size:1rem; border-radius:14px; background:#E32D34;"
+              onclick="registrarGasto()">Registrar Gasto</button>
           </div>
         </div>
 
         <!-- Lista -->
         <div class="card">
           <h3 style="margin-top:0; display:flex; justify-content:space-between; align-items:center;">
-            🗑 Gastos del período
+            Gastos del período
             <span id="gastos-total-badge" style="font-size:0.85rem; color:#ef4444; font-weight:600;"></span>
           </h3>
           <div id="gastos-lista" style="max-height:360px; overflow-y:auto;">
@@ -1260,7 +1257,7 @@
   <div id="modalUsuarios" class="modal" style="z-index:2200; display:none;">
     <div class="modal-content" style="max-width:700px; padding:30px;">
       <span class="close-modal" onclick="cerrarModalUsuarios()">&times;</span>
-      <h2 style="margin-top:0; margin-bottom:4px;">👥 Gestión de Usuarios</h2>
+      <h2 style="margin-top:0; margin-bottom:4px;">Gestión de Usuarios</h2>
       <p style="color:#6b7280; font-size:0.9rem; margin-bottom:20px;">Administra quién puede acceder al sistema y qué puede ver.</p>
 
       <button onclick="abrirFormUsuario(null)"
@@ -1316,19 +1313,16 @@
   <!-- Modal: Selección fecha resumen WhatsApp -->
   <div id="modalResumenWA" class="modal" style="z-index:2100;">
     <div class="modal-content" style="max-width:380px; text-align:center;">
-      <h3 style="margin-top:0; margin-bottom:6px;">📲 Enviar Resumen WhatsApp</h3>
+      <h3 style="margin-top:0; margin-bottom:6px;">Enviar Resumen WhatsApp</h3>
       <p style="color:#6b7280; font-size:0.9rem; margin-bottom:20px;">¿Qué pedidos quieres enviar a los grupos?</p>
       <div style="display:flex; flex-direction:column; gap:12px;">
-        <button onclick="enviarResumenWhatsapp('mañana')"
-          style="padding:14px; border-radius:12px; border:none; background:#25D366; color:white; font-size:1rem; font-weight:700; cursor:pointer;">
-          📅 Pedidos de mañana
+        <button onclick="enviarResumenWhatsapp('mañana')" class="opcion">
+          Pedidos de mañana
         </button>
-        <button onclick="enviarResumenWhatsapp('hoy')"
-          style="padding:14px; border-radius:12px; border:2px solid #25D366; background:white; color:#16a34a; font-size:1rem; font-weight:700; cursor:pointer;">
-          🗓️ Pedidos de hoy
+        <button onclick="enviarResumenWhatsapp('hoy')" class="opcion">
+          Pedidos de hoy
         </button>
-        <button onclick="document.getElementById('modalResumenWA').style.display='none'"
-          style="padding:10px; border-radius:12px; border:1px solid #d1d5db; background:white; color:#6b7280; cursor:pointer;">
+        <button class="opcion suave" onclick="document.getElementById('modalResumenWA').style.display='none'">
           Cancelar
         </button>
       </div>
@@ -1338,29 +1332,25 @@
   <!-- Modal: Anticipo rápido -->
   <div id="modalAnticipo" class="modal" style="z-index:2100;">
     <div class="modal-content" style="max-width:380px; text-align:center;">
-      <h3 style="margin-top:0; margin-bottom:5px;">💰 Registrar Anticipo</h3>
+      <h3 style="margin-top:0; margin-bottom:5px;">Registrar Anticipo</h3>
       <p id="modalAnticipo-nombre" style="color:#6b7280; margin-bottom:12px; font-size:0.9rem;"></p>
       <div style="text-align:left; margin-bottom:12px;">
-        <label style="font-size:12px; color:#92400e; font-weight:600;">Monto del anticipo ($)</label>
+        <label style="font-size:12px; color:var(--text-muted); font-weight:600;">Monto del anticipo ($)</label>
         <input type="number" id="modalAnticipo-monto" min="0" placeholder="0.00"
-          style="width:100%; margin-top:4px; padding:10px; font-size:1.1rem; border:1px solid #fde68a; border-radius:8px; box-sizing:border-box; background:#fffef0;"
           oninput="actualizarSaldoModalAnticipo()">
         <div id="modalAnticipo-saldo" style="margin-top:6px; font-size:0.82rem; font-weight:600; min-height:18px;"></div>
       </div>
       <div style="text-align:left; margin-bottom:16px;">
         <label style="font-size:12px; color:#6b7280; font-weight:600;">Método de pago del anticipo</label>
         <div style="display:flex; gap:8px; margin-top:6px;">
-          <button type="button" onclick="seleccionarMetodoModalAnticipo('Efectivo')" id="ma-modal-Efectivo"
-            style="flex:1; padding:8px 4px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.82rem; cursor:pointer;">💵 Efectivo</button>
-          <button type="button" onclick="seleccionarMetodoModalAnticipo('Tarjeta')" id="ma-modal-Tarjeta"
-            style="flex:1; padding:8px 4px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.82rem; cursor:pointer;">💳 Tarjeta</button>
-          <button type="button" onclick="seleccionarMetodoModalAnticipo('Transferencia')" id="ma-modal-Transferencia"
-            style="flex:1; padding:8px 4px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.82rem; cursor:pointer;">🏦 Transf.</button>
+          <button type="button" onclick="seleccionarMetodoModalAnticipo('Efectivo')" id="ma-modal-Efectivo" class="metodo">Efectivo</button>
+          <button type="button" onclick="seleccionarMetodoModalAnticipo('Tarjeta')" id="ma-modal-Tarjeta" class="metodo">Tarjeta</button>
+          <button type="button" onclick="seleccionarMetodoModalAnticipo('Transferencia')" id="ma-modal-Transferencia" class="metodo">Transf.</button>
         </div>
       </div>
       <div style="display:flex; gap:10px;">
-        <button onclick="cerrarModalAnticipo()" style="flex:1; padding:10px; border-radius:40px; border:1px solid #d1d5db; background:white; cursor:pointer;">Cancelar</button>
-        <button onclick="guardarAnticipo()" style="flex:1; padding:10px; border-radius:40px; border:none; background:#d97706; color:white; font-weight:700; cursor:pointer;">💾 Guardar</button>
+        <button onclick="cerrarModalAnticipo()" class="btn btn-ghost" style="flex:1;">Cancelar</button>
+        <button onclick="guardarAnticipo()" class="btn btn-primary" style="flex:1;">Guardar</button>
       </div>
     </div>
   </div>
@@ -1368,20 +1358,16 @@
   <!-- Modal: Método de Pago -->
   <div id="modalMetodoPago" class="modal" style="z-index:2100;">
     <div class="modal-content" style="max-width:400px; text-align:center;">
-      <h3 style="margin-top:0; margin-bottom:5px;">💳 Método de Pago</h3>
+      <h3 style="margin-top:0; margin-bottom:5px;">Método de Pago</h3>
       <p style="color:#6b7280; margin-bottom:20px; font-size:0.9rem;">¿Cómo pagó el cliente?</p>
       <div style="display:flex; flex-direction:column; gap:12px;">
-        <button onclick="confirmarEntregado('Efectivo')"
-          style="background:#10b981; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer;">💵
+        <button onclick="confirmarEntregado('Efectivo')" class="opcion">
           Efectivo</button>
-        <button onclick="confirmarEntregado('Tarjeta')"
-          style="background:#3b82f6; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer;">💳
+        <button onclick="confirmarEntregado('Tarjeta')" class="opcion">
           Tarjeta</button>
-        <button onclick="confirmarEntregado('Transferencia')"
-          style="background:#8b5cf6; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer;">🏦
+        <button onclick="confirmarEntregado('Transferencia')" class="opcion">
           Transferencia</button>
-        <button onclick="confirmarEntregado(null)"
-          style="background:#f3f4f6; color:#4b5563; border:none; padding:10px; border-radius:14px; font-size:0.9rem; cursor:pointer;">Entregar
+        <button onclick="confirmarEntregado(null)" class="opcion suave">Entregar
           sin registrar pago</button>
       </div>
     </div>
@@ -1390,23 +1376,20 @@
   <!-- Modal: Paelleras entregadas (solo para eventos) -->
   <div id="modalPaelleras" class="modal" style="z-index:2200;">
     <div class="modal-content" style="max-width:380px; text-align:center;">
-      <div style="font-size:2.5rem; margin-bottom:8px;">🫕</div>
       <h3 style="margin:0 0 6px 0; color:#1e293b;">¿Cuántas paelleras se entregan?</h3>
       <p style="color:#6b7280; font-size:0.88rem; margin-bottom:20px;">Registra las paelleras que salen con este pedido
         para llevar control de devoluciones.</p>
       <div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:24px;">
         <button onclick="ajustarPaelleras(-1)"
           style="background:#f1f5f9; border:none; width:44px; height:44px; border-radius:50%; font-size:1.6rem; cursor:pointer; line-height:1;">−</button>
-        <span id="paellerasCantidad" style="font-size:2.2rem; font-weight:800; color:#D85A30; min-width:50px;">1</span>
+        <span id="paellerasCantidad" style="font-size:2.2rem; font-weight:800; color:#E32D34; min-width:50px;">1</span>
         <button onclick="ajustarPaelleras(1)"
           style="background:#f1f5f9; border:none; width:44px; height:44px; border-radius:50%; font-size:1.6rem; cursor:pointer; line-height:1;">+</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button onclick="confirmarPaelleras()"
-          style="background:#D85A30; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer;">✅
+        <button onclick="confirmarPaelleras()" class="btn btn-primary">
           Confirmar entrega</button>
-        <button onclick="confirmarPaelleras(0)"
-          style="background:#f3f4f6; color:#4b5563; border:none; padding:10px; border-radius:14px; font-size:0.9rem; cursor:pointer;">Continuar
+        <button onclick="confirmarPaelleras(0)" class="opcion suave">Continuar
           sin registrar paelleras</button>
       </div>
     </div>
@@ -1500,7 +1483,7 @@
       }
       const btn = event?.currentTarget || event?.target;
       const orig = btn ? btn.innerHTML : '';
-      if (btn) { btn.innerHTML = '⏳'; btn.disabled = true; }
+      if (btn) { btn.innerHTML = '…'; btn.disabled = true; }
       try {
         const payload = {
           folio: p.folio, nombre: p.nombre || p.cliente,
@@ -1521,7 +1504,7 @@
           body: JSON.stringify(payload)
         });
         const result = await res.json();
-        if (res.ok) alert('✅ Ticket enviado por WhatsApp a ' + (p.nombre || p.cliente));
+        if (res.ok) alert('Ticket enviado por WhatsApp a ' + (p.nombre || p.cliente));
         else alert('Error: ' + (result.error || 'Desconocido'));
       } catch (e) { alert('Error de conexión'); }
       finally { if (btn) { btn.innerHTML = orig; btn.disabled = false; } }
@@ -1597,12 +1580,12 @@
 
       let html = `
       <div class="resumen-stats">
-        <div class="stat-card"><h4>💰 Total día</h4><div class="big-number">$${Math.round(totalDinero).toLocaleString()}</div></div>
-        <div class="stat-card"><h4>🍽 Kilos totales</h4><div class="big-number">${totalKilos.toFixed(1)} kg</div></div>
+        <div class="stat-card"><h4>Total día</h4><div class="big-number">$${Math.round(totalDinero).toLocaleString()}</div></div>
+        <div class="stat-card"><h4>Kilos totales</h4><div class="big-number">${totalKilos.toFixed(1)} kg</div></div>
       </div>
       <div class="comparacion">
-        <div class="comparacion-item"><h4>📦 Pedidos (entregados)</h4><div>💰 $${Math.round(dineroNormales).toLocaleString()}</div><div>🍽 ${kilosNormales.toFixed(1)} kg</div><div>📦 ${pedidosNormales.length} pedidos</div></div>
-        <div class="comparacion-item"><h4>🏪 Ventas directas</h4><div>💰 $${Math.round(dineroDirectas).toLocaleString()}</div><div>🍽 ${kilosDirectas.toFixed(1)} kg</div><div>🏪 ${ventasDirectas.length} ventas</div></div>
+        <div class="comparacion-item"><h4>Pedidos (entregados)</h4><div>$${Math.round(dineroNormales).toLocaleString()}</div><div>${kilosNormales.toFixed(1)} kg</div><div>${pedidosNormales.length} pedidos</div></div>
+        <div class="comparacion-item"><h4>Ventas directas</h4><div>$${Math.round(dineroDirectas).toLocaleString()}</div><div>${kilosDirectas.toFixed(1)} kg</div><div>${ventasDirectas.length} ventas</div></div>
       </div>
     `;
       document.getElementById('resumenStats').innerHTML = html;
@@ -1643,11 +1626,11 @@
       let ctxVentas = document.getElementById('chartVentas').getContext('2d');
       let ctxPedidos = document.getElementById('chartPedidos').getContext('2d');
       chartVentas = new Chart(ctxVentas, {
-        type: 'bar', data: { labels: etiquetas, datasets: [{ label: 'Ventas ($)', data: datosVentas, backgroundColor: '#D85A30', borderRadius: 8 }] },
+        type: 'bar', data: { labels: etiquetas, datasets: [{ label: 'Ventas ($)', data: datosVentas, backgroundColor: '#E32D34', borderRadius: 8 }] },
         options: { responsive: true, maintainAspectRatio: true, plugins: { tooltip: { callbacks: { label: (ctx) => `$${ctx.raw.toLocaleString()}` } } } }
       });
       chartPedidos = new Chart(ctxPedidos, {
-        type: 'line', data: { labels: etiquetas, datasets: [{ label: 'Pedidos entregados', data: datosPedidos, borderColor: '#D85A30', backgroundColor: 'rgba(216,90,48,0.1)', fill: true, tension: 0.2, pointBackgroundColor: '#D85A30', pointRadius: 4 }] },
+        type: 'line', data: { labels: etiquetas, datasets: [{ label: 'Pedidos entregados', data: datosPedidos, borderColor: '#E32D34', backgroundColor: 'rgba(227,45,52,0.1)', fill: true, tension: 0.2, pointBackgroundColor: '#E32D34', pointRadius: 4 }] },
         options: { responsive: true, maintainAspectRatio: true, plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pedido(s)` } } } }
       });
     }
@@ -1666,15 +1649,15 @@
     }
 
     function formatearFechaLocal(fechaStr) {
-      if (!fechaStr) return '📅 Sin fecha';
+      if (!fechaStr) return 'Sin fecha';
       const diasMap = { lun: 'Lunes', mar: 'Martes', mie: 'Miércoles', jue: 'Jueves', vie: 'Viernes', sab: 'Sábado', dom: 'Domingo' };
-      if (diasMap[fechaStr]) return `📅 ${diasMap[fechaStr]}`;
+      if (diasMap[fechaStr]) return `${diasMap[fechaStr]}`;
       let partes = fechaStr.split('-');
       if (partes.length === 3) {
         let fecha = new Date(partes[0], partes[1] - 1, partes[2]);
         if (!isNaN(fecha)) return fecha.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
       }
-      return `📅 ${fechaStr}`;
+      return `${fechaStr}`;
     }
 
     function estadoClase(estado) {
@@ -1713,9 +1696,9 @@
               itemsHtml += '</ul></div>';
             }
           } else if (p.tipo === 'venta_directa') {
-            itemsHtml = '<div class="detalle-lista"><strong>🏪 Venta directa</strong></div>';
+            itemsHtml = '<div class="detalle-lista"><strong>Venta directa</strong></div>';
           } else {
-            itemsHtml = `<div class="detalle-lista">📋 ${p.paella || 'N/A'}</div>`;
+            itemsHtml = `<div class="detalle-lista">${p.paella || 'N/A'}</div>`;
           }
           let extrasHtml = '';
           if (p.extras && p.extras.length > 0) {
@@ -1728,37 +1711,37 @@
               }
             });
             extrasList += '</ul>';
-            if (exist) extrasHtml = `<div class="detalle-lista" style="background:#fffbeb; border:1px solid #fef08a; color:#854d0e;"><strong>➕ Extras añadidos:</strong>${extrasList}</div>`;
+            if (exist) extrasHtml = `<div class="detalle-lista"><strong>Extras añadidos:</strong>${extrasList}</div>`;
           }
 
           let notasHtml = '';
           if (p.notas && String(p.notas).trim() !== '') {
-            notasHtml = `<div style="background:#fef2f2; border:1px solid #fecaca; padding:8px; border-radius:8px; margin-bottom:10px; color:#7f1d1d;">📝 <strong>Observaciones:</strong> ${escapeHtml(String(p.notas))}</div>`;
+            notasHtml = `<div class="p-obs"><strong>Nota</strong> ${escapeHtml(String(p.notas))}</div>`;
           }
 
           let estado = p.status || 'Pendiente';
           let badgeClass = estadoClase(estado);
           let estadoHtml = `<span class="badge ${badgeClass}">${estado}</span>`;
           // Badge de método de pago
-          let pagoColors = { 'Efectivo': { bg: '#dcfce7', color: '#166534', icon: '💵' }, 'Tarjeta': { bg: '#dbeafe', color: '#1e3a8a', icon: '💳' }, 'Transferencia': { bg: '#ede9fe', color: '#5b21b6', icon: '🏦' } };
+          let pagoColors = { 'Efectivo': { bg: '#dcfce7', color: '#166534' }, 'Tarjeta': { bg: '#dbeafe', color: '#1e3a8a' }, 'Transferencia': { bg: '#ede9fe', color: '#5b21b6' } };
           let pagoHtml = '';
           if (p.metodoPago && pagoColors[p.metodoPago]) {
             let pc = pagoColors[p.metodoPago];
-            pagoHtml = `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:8px; background:${pc.bg}; color:${pc.color}">${pc.icon} ${p.metodoPago}</span>`;
+            pagoHtml = `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:8px; background:${pc.bg}; color:${pc.color}">${p.metodoPago}</span>`;
           }
           if (p.anticipo > 0) {
             const saldo = (p.total || 0) - p.anticipo;
-            pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:6px; background:#fef9c3; color:#92400e;">💰 Anticipo: $${dinero2(p.anticipo)}</span>`;
+            pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:6px; background:#fef9c3; color:#92400e;">Anticipo: $${dinero2(p.anticipo)}</span>`;
             if (saldo > 0) {
-              pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#fee2e2; color:#dc2626;">⚠️ Saldo: $${dinero2(saldo)}</span>`;
+              pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#fee2e2; color:#dc2626;">Saldo: $${dinero2(saldo)}</span>`;
             } else {
-              pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#dcfce7; color:#166534;">✅ Pagado</span>`;
+              pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#dcfce7; color:#166534;">Pagado</span>`;
             }
           }
           let botonesHtml = '';
           if (mostrarBotones && p.status !== 'Entregado') {
             const id = p._id || p.id;
-            botonesHtml = `<div class="p-acciones"><button class="btn-entregado" onclick="cambiarStatus('${id}','Entregado')">✓ Entregado</button><button class="acc" onclick="abrirModalAnticipo('${id}')">Anticipo</button><button class="acc" onclick="enviarTicketWA('${id}',event)">WhatsApp</button><button class="acc" onclick="descargarTicketPDF('${id}')">PDF</button><button class="acc btn-editar" onclick="abrirEditorPedido('${id}')">Editar</button><button class="acc acc-borrar btn-eliminar" onclick="eliminarPedido('${id}')">Eliminar</button></div>`;
+            botonesHtml = `<div class="p-acciones"><button class="btn-entregado" onclick="cambiarStatus('${id}','Entregado')">Entregado</button><button class="acc" onclick="abrirModalAnticipo('${id}')">Anticipo</button><button class="acc" onclick="enviarTicketWA('${id}',event)">WhatsApp</button><button class="acc" onclick="descargarTicketPDF('${id}')">PDF</button><button class="acc btn-editar" onclick="abrirEditorPedido('${id}')">Editar</button><button class="acc acc-borrar btn-eliminar" onclick="eliminarPedido('${id}')">Eliminar</button></div>`;
           } else if (mostrarBotones && p.status === 'Entregado') {
             const id = p._id || p.id;
             botonesHtml = `<div class="p-acciones"><button class="acc" onclick="enviarTicketWA('${id}',event)">WhatsApp</button><button class="acc" onclick="descargarTicketPDF('${id}')">PDF</button>${userRole === 'admin' ? `<button class="acc" onclick="revertirAPendiente('${id}')">Regresar a activos</button>` : ''}<button class="acc acc-borrar btn-eliminar" onclick="eliminarPedido('${id}')">Eliminar</button></div>`;
@@ -1856,17 +1839,17 @@
 
         contenedorKpis.innerHTML = `
           <div class="card">
-            <h3>💎 Más Valioso</h3>
-            <div class="value" style="color:#D85A30; font-size:1.4rem; font-weight:800; margin-top:5px;">${escapeHtml(clienteMasValioso.nombre)}</div>
+            <h3>Más Valioso</h3>
+            <div class="value" style="color:#E32D34; font-size:1.4rem; font-weight:800; margin-top:5px;">${escapeHtml(clienteMasValioso.nombre)}</div>
             <div style="color:#64748b; font-size:0.85rem; margin-top:4px;">${clienteMasValioso.totalPedidos} pedidos acumulados</div>
           </div>
           <div class="card">
-            <h3>⚠️ +30 días inactivos</h3>
+            <h3>+30 días inactivos</h3>
             <div class="value" style="color:#f59e0b; font-size:2rem; font-weight:800;">${enRiesgo}</div>
             <div style="color:#64748b; font-size:0.85rem; margin-top:4px;">clientes a recuperar</div>
           </div>
           <div class="card">
-            <h3>📈 LTV (Global)</h3>
+            <h3>LTV (Global)</h3>
             <div class="value" style="color:#10b981; font-size:2rem; font-weight:800;">$${Math.round(ltv).toLocaleString()}</div>
             <div style="color:#64748b; font-size:0.85rem; margin-top:4px;">vida prom. por cliente</div>
           </div>
@@ -1881,9 +1864,9 @@
         let pedidosHtml = pedidosRecientes.map(p => `<div class="pedido-item"><span class="pedido-fecha">${formatearFechaLocal(p.fechaEntrega)}</span><span>${p.tipo === 'kilo' ? 'Kilo' : p.tipo === 'evento' ? 'Evento' : 'Directa'}</span><span class="pedido-total">$${Math.round(p.total || 0).toLocaleString()}</span><span class="ver-detalle" onclick="event.stopPropagation(); verDetallePedido('${p._id || p.id}')">Ver detalle</span></div>`).join('');
         let card = document.createElement('div'); card.className = 'cliente-card';
         card.onclick = (e) => { if (e.target.classList && e.target.classList.contains('ver-detalle')) return; verHistorialCompleto(cliente.nombre, cliente.telefono); };
-        card.innerHTML = `<div class="cliente-header"><div class="cliente-nombre">${escapeHtml(cliente.nombre)}</div><div class="cliente-telefono">📞 ${escapeHtml(cliente.telefono || 'Sin teléfono')}</div></div>
-        <div class="cliente-stats"><span class="stat">📦 Pedidos entregados: ${cliente.totalPedidos}</span><span class="stat">💰 Total gastado: $${Math.round(cliente.totalGastado).toLocaleString()}</span><span class="stat">📈 Promedio: $${Math.round(cliente.totalGastado / cliente.totalPedidos).toLocaleString()}</span></div>
-        <div class="pedidos-lista"><strong>Últimos pedidos:</strong> ${pedidosHtml || '<div>Sin pedidos recientes</div>'}<div><button class="btn-proceso" style="background:#D85A30;color:white;padding:4px 12px;" >📋 Ver historial completo</button></div></div>`;
+        card.innerHTML = `<div class="cliente-header"><div class="cliente-nombre">${escapeHtml(cliente.nombre)}</div><div class="cliente-telefono">${escapeHtml(cliente.telefono || 'Sin teléfono')}</div></div>
+        <div class="cliente-stats"><span class="stat">Pedidos entregados: ${cliente.totalPedidos}</span><span class="stat">Total gastado: $${Math.round(cliente.totalGastado).toLocaleString()}</span><span class="stat">Promedio: $${Math.round(cliente.totalGastado / cliente.totalPedidos).toLocaleString()}</span></div>
+        <div class="pedidos-lista"><strong>Últimos pedidos:</strong> ${pedidosHtml || '<div>Sin pedidos recientes</div>'}<div><button class="btn-proceso" class="btn btn-ghost btn-chico" >Ver historial completo</button></div></div>`;
         contenedor.appendChild(card);
       });
     }
@@ -1895,12 +1878,12 @@
       pedidosCliente.sort((a, b) => new Date(b.fechaEntrega) - new Date(a.fechaEntrega));
       let totalGeneral = pedidosCliente.reduce((s, p) => s + (p.total || 0), 0);
       let entregadosCount = pedidosCliente.filter(p => p.status === 'Entregado').length;
-      let html = `<h3>Historial de ${escapeHtml(nombre)}</h3><p>📞 ${escapeHtml(telefono || 'No registrado')}</p><p>💰 Total gastado: $${Math.round(totalGeneral).toLocaleString()} (${entregadosCount} entregados, ${pedidosCliente.length - entregadosCount} pendientes/proceso)</p><div class="historial-completo">`;
+      let html = `<h3>Historial de ${escapeHtml(nombre)}</h3><p>${escapeHtml(telefono || 'No registrado')}</p><p>Total gastado: $${Math.round(totalGeneral).toLocaleString()} (${entregadosCount} entregados, ${pedidosCliente.length - entregadosCount} pendientes/proceso)</p><div class="historial-completo">`;
       pedidosCliente.forEach(p => {
         let badgeClass = estadoClase(p.status);
-        html += `<div class="historial-item"><div><strong>📅 ${formatearFechaLocal(p.fechaEntrega)}</strong> - ${p.tipo === 'kilo' ? 'Kilo' : p.tipo === 'evento' ? 'Evento' : 'Directa'} <span class="badge ${badgeClass}">${p.status}</span></div>
-        <div>💰 $${Math.round(p.total || 0).toLocaleString()} | 🚚 ${p.tipoEntrega === 'domicilio' ? 'Domicilio' : 'Pick up'} ${p.direccion ? `- ${escapeHtml(p.direccion)}` : ''}</div>
-        <div>🕒 ${p.horaEntrega || 'Sin hora'}</div>
+        html += `<div class="historial-item"><div><strong>${formatearFechaLocal(p.fechaEntrega)}</strong> - ${p.tipo === 'kilo' ? 'Kilo' : p.tipo === 'evento' ? 'Evento' : 'Directa'} <span class="badge ${badgeClass}">${p.status}</span></div>
+        <div>$${Math.round(p.total || 0).toLocaleString()} | ${p.tipoEntrega === 'domicilio' ? 'Domicilio' : 'Pick up'} ${p.direccion ? `- ${escapeHtml(p.direccion)}` : ''}</div>
+        <div>${p.horaEntrega || 'Sin hora'}</div>
         <div><button class="btn-proceso" style="background:#3b82f6;color:white;padding:2px 10px;" onclick="verDetallePedido('${p._id || p.id}'); cerrarModalHistorial();">Ver detalle</button></div></div>`;
       });
       html += `</div>`;
@@ -1944,7 +1927,7 @@
         grupos[fecha].push(v);
       });
 
-      let pagoColors = { 'Efectivo': { bg: '#dcfce7', color: '#166534', icon: '💵' }, 'Tarjeta': { bg: '#dbeafe', color: '#1e3a8a', icon: '💳' }, 'Transferencia': { bg: '#ede9fe', color: '#5b21b6', icon: '🏦' } };
+      let pagoColors = { 'Efectivo': { bg: '#dcfce7', color: '#166534' }, 'Tarjeta': { bg: '#dbeafe', color: '#1e3a8a' }, 'Transferencia': { bg: '#ede9fe', color: '#5b21b6' } };
       let html = '';
 
       Object.keys(grupos).sort((a, b) => b.localeCompare(a)).forEach(fecha => {
@@ -1952,8 +1935,8 @@
         let totalDia = ventasDia.reduce((acc, v) => acc + (v.total || 0), 0);
         let fechaLabel = fecha === 'sin-fecha' ? 'Sin fecha' : formatearFechaLocal(fecha);
         html += `<div class="fecha fecha-ventas">
-          <h2 style="margin:0;">📅 ${fechaLabel}</h2>
-          <span style="font-size:0.88rem; color:#6b7280;">💰 Total: <strong>$${Math.round(totalDia).toLocaleString()}</strong> &nbsp;·&nbsp; ${ventasDia.length} venta${ventasDia.length !== 1 ? 's' : ''}</span>
+          <h2 style="margin:0;">${fechaLabel}</h2>
+          <span style="font-size:0.88rem; color:#6b7280;">Total: <strong>$${Math.round(totalDia).toLocaleString()}</strong> &nbsp;·&nbsp; ${ventasDia.length} venta${ventasDia.length !== 1 ? 's' : ''}</span>
         </div>`;
 
         ventasDia.forEach(v => {
@@ -1961,7 +1944,7 @@
           let pagoHtml = '';
           if (v.metodoPago && pagoColors[v.metodoPago]) {
             let pc = pagoColors[v.metodoPago];
-            pagoHtml = `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:8px; background:${pc.bg}; color:${pc.color}">${pc.icon} ${v.metodoPago}</span>`;
+            pagoHtml = `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:8px; background:${pc.bg}; color:${pc.color}">${v.metodoPago}</span>`;
           }
           const id = v._id || v.id;
           html += `<div class="pedido">
@@ -2084,20 +2067,20 @@
       const disponibles = Math.max(0, inventarioTotal - totalPendientes);
       document.getElementById('paelleras-kpis').innerHTML = `
         <div class="card">
-          <h3>🫕 Inventario total</h3>
+          <h3>Inventario total</h3>
           <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
             <div class="value" id="kpi-inventario-val">${inventarioTotal}</div>
-            <button onclick="editarInventarioPaelleras()" title="Editar inventario" style="background:#f1f5f9; border:1px solid #e2e8f0; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; color:#475569; margin-top:0;">&#9998; Editar</button>
+            <button onclick="editarInventarioPaelleras()" title="Editar inventario" style="background:#f1f5f9; border:1px solid #e2e8f0; border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; color:#475569; margin-top:0;">Editar</button>
           </div>
         </div>
-        <div class="card"><h3>🟠 Con clientes</h3><div class="value" style="color:#f59e0b;">${totalPendientes}</div></div>
-        <div class="card"><h3>✅ Devueltas (historial)</h3><div class="value" style="color:#10b981;">${totalDevueltas}</div></div>
-        <div class="card"><h3>🟢 Disponibles en casa</h3><div class="value" style="color:#3b82f6;">${disponibles}</div></div>
-        <div class="card"><h3>⚠️ Clientes pendientes</h3><div class="value" style="color:#D85A30;">${pendientes.length}</div></div>`;
+        <div class="card"><h3>Con clientes</h3><div class="value" style="color:#f59e0b;">${totalPendientes}</div></div>
+        <div class="card"><h3>Devueltas (historial)</h3><div class="value" style="color:#10b981;">${totalDevueltas}</div></div>
+        <div class="card"><h3>Disponibles en casa</h3><div class="value" style="color:#3b82f6;">${disponibles}</div></div>
+        <div class="card"><h3>Clientes pendientes</h3><div class="value" style="color:#E32D34;">${pendientes.length}</div></div>`;
 
       const contenedor = document.getElementById('listaPaelleras');
       if (pendientes.length === 0) {
-        contenedor.innerHTML = `<div class="empty-message">🎉 ¡Todas las paelleras han sido devueltas!</div>`;
+        contenedor.innerHTML = `<div class="empty-message">¡Todas las paelleras han sido devueltas!</div>`;
         return;
       }
 
@@ -2105,18 +2088,18 @@
       contenedor.innerHTML = pendientes.map(p => {
         const faltantes = (p.paelleras || 0) - (p.paellerasDevueltas || 0);
         const pid = p._id || p.id;
-        return `<div class="pedido" style="border-left-color:#f59e0b;">
+        return `<div class="pedido">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div><strong style="color:#D85A30; font-size:1.05rem;">${escapeHtml(p.nombre || 'Sin nombre')}</strong>
-              <span style="display:inline-block; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:50px; font-size:0.72rem; font-weight:700; margin-left:8px;">⚠️ ${faltantes} paellera${faltantes !== 1 ? 's' : ''} pendiente${faltantes !== 1 ? 's' : ''}</span>
+            <div><strong style="color:#E32D34; font-size:1.05rem;">${escapeHtml(p.nombre || 'Sin nombre')}</strong>
+              <span style="display:inline-block; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:50px; font-size:0.72rem; font-weight:700; margin-left:8px;" class="falta">${faltantes} paellera${faltantes !== 1 ? 's' : ''} pendiente${faltantes !== 1 ? 's' : ''}</span>
             </div>
-            <button onclick="devolverPaellera('${pid}')" style="background:#D85A30; color:white; border:none; padding:8px 18px; border-radius:40px; font-weight:700; font-size:0.9rem; cursor:pointer;">🫕 Registrar devolución</button>
+            <button onclick="devolverPaellera('${pid}')" class="btn btn-ghost btn-chico">Registrar devolución</button>
           </div>
           <div style="margin-top:8px; display:flex; gap:16px; flex-wrap:wrap; font-size:0.88rem; color:#475569;">
-            <span>📞 ${escapeHtml(p.telefono || 'Sin teléfono')}</span>
-            <span>📅 ${formatearFechaLocal(p.fechaEntrega)}</span>
-            <span>🫕 Entregadas: <strong>${p.paelleras}</strong></span>
-            <span>✅ Devueltas: <strong>${p.paellerasDevueltas || 0}</strong></span>
+            <span>${escapeHtml(p.telefono || 'Sin teléfono')}</span>
+            <span>${formatearFechaLocal(p.fechaEntrega)}</span>
+            <span>Entregadas: <strong>${p.paelleras}</strong></span>
+            <span>Devueltas: <strong>${p.paellerasDevueltas || 0}</strong></span>
           </div>
         </div>`;
       }).join('');
@@ -2188,7 +2171,7 @@
         calcularAlertas();
       } catch (e) {
         console.error(e);
-        document.getElementById('listaActivos').innerHTML = '<div class="empty-message">❌ Error de conexión con el backend.</div>';
+        document.getElementById('listaActivos').innerHTML = '<div class="empty-message">Error de conexión con el backend.</div>';
       }
     }
 
@@ -2212,7 +2195,7 @@
 
               if (nuevosDetectados.length > 0) {
                 nuevosDetectados.forEach(p => {
-                  showToast(`📦 ¡Nuevo pedido de ${p.nombre || 'Cliente'}!`, 'info');
+                  showToast(`¡Nuevo pedido de ${p.nombre || 'Cliente'}!`, 'info');
                   playNotificationSound();
                 });
               }
@@ -2237,13 +2220,7 @@
       const toast = document.createElement('div');
       toast.className = `toast ${tipo}`;
 
-      let icon = '🔔';
-      if (tipo === 'success') icon = '✅';
-      if (tipo === 'error') icon = '❌';
-      if (tipo === 'info') icon = '📦';
-
       toast.innerHTML = `
-        <div class="toast-icon">${icon}</div>
         <div class="toast-content">
           <span class="toast-title">${tipo === 'info' ? 'Nuevo Pedido' : 'Notificación'}</span>
           <span class="toast-msg">${escapeHtml(mensaje)}</span>
@@ -2308,7 +2285,7 @@
       const wb  = new ExcelJS.Workbook();
       wb.creator = 'La Paella Mérida';
 
-      const ROJO    = 'D85A30';
+      const ROJO    = 'E32D34';
       const BLANCO  = 'FFFFFFFF';
       const GRIS    = 'FFF1F5F9';
       const NARANJA = 'FFFFF7ED';
@@ -2577,7 +2554,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
             <span style="font-weight:700; color:#ef4444;">-$${g.monto.toLocaleString('es-MX')}</span>
-            ${userRole === 'admin' ? `<button onclick="eliminarGasto('${g._id}')" style="background:none; border:none; cursor:pointer; color:#9ca3af; font-size:1rem;">🗑</button>` : ''}
+            ${userRole === 'admin' ? `<button onclick="eliminarGasto('${g._id}')" style="background:none; border:none; cursor:pointer; color:#9ca3af; font-size:1rem;">${ICONO_BORRAR}</button>` : ''}
           </div>
         </div>`).join('');
       document.getElementById('gastos-lista').innerHTML = html;
@@ -2633,7 +2610,7 @@
       document.getElementById('modalAnticipo-saldo').textContent = '';
       ['Efectivo','Tarjeta','Transferencia'].forEach(m => {
         const btn = document.getElementById(`ma-modal-${m}`);
-        if (btn) { btn.style.background = 'white'; btn.style.color = ''; btn.style.borderColor = '#d1d5db'; }
+        if (btn) { btn.classList.remove('elegido'); }
       });
       if (p?.metodoPagoAnticipo) seleccionarMetodoModalAnticipo(p.metodoPagoAnticipo);
       actualizarSaldoModalAnticipo();
@@ -2651,8 +2628,8 @@
       ['Efectivo','Tarjeta','Transferencia'].forEach(m => {
         const btn = document.getElementById(`ma-modal-${m}`);
         if (!btn) return;
-        if (m === metodo) { btn.style.background = '#d97706'; btn.style.color = 'white'; btn.style.borderColor = '#d97706'; }
-        else { btn.style.background = 'white'; btn.style.color = ''; btn.style.borderColor = '#d1d5db'; }
+        if (m === metodo) { btn.classList.add('elegido'); }
+        else { btn.classList.remove('elegido'); }
       });
     };
 
@@ -2664,7 +2641,7 @@
       if (!saldoDiv) return;
       if (monto > 0) {
         const saldo = total - monto;
-        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${dinero2(saldo)}` : '✅ Pedido quedará pagado';
+        saldoDiv.textContent = saldo > 0 ? `Saldo pendiente: $${dinero2(saldo)}` : 'Pedido quedará pagado';
         saldoDiv.style.color = saldo > 0 ? '#dc2626' : '#16a34a';
       } else {
         saldoDiv.textContent = '';
@@ -2717,43 +2694,43 @@
             <input type="number" inputmode="decimal" step="any" min="0" placeholder="Precio" aria-label="Precio" value="${precioFila(it) || ''}" oninput="editarFila('${lista}',${i},'precio',this.value)">
             <button type="button" class="quitar" aria-label="Quitar" onclick="quitarFila('${lista}',${i})">✕</button>
           </div>`;
-      const encabezado = etiq => `<div class="edit-row edit-head"><span>NOMBRE</span><span>${etiq.toUpperCase()}</span><span>PRECIO ($)</span><span></span></div>`;
+      const encabezado = etiq => `<div class="edit-row edit-head"><span>Nombre</span><span>${etiq}</span><span>Precio</span><span></span></div>`;
 
       const itemsHtml = `<h4>Productos</h4>${encabezado(etiqueta)}` + p.itemsDetalle.map((it, i) => fila('itemsDetalle', it, i, campoCant, etiqueta)).join('');
       const extrasHtml = `<h4>Extras</h4>` + (p.extras.length ? encabezado('Cantidad') : '') + p.extras.map((ex, i) => fila('extras', ex, i, 'cantidad', 'Cantidad')).join('');
 
       let html = `
-       <h3 style="margin-top:0">✏️ Editar Pedido #${p.id}</h3>
-       <div style="background:#f1f5f9; padding:15px; border-radius:10px; margin-bottom:15px;">
-         <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">TOTAL DEL PEDIDO ($)</label>
-         <input type="number" id="edit-total" inputmode="decimal" step="any" min="0" value="${p.total || 0}" style="font-size:24px; font-weight:bold; color:var(--brand-red); width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; box-sizing:border-box;" oninput="pedidoEditando.total=parseFloat(this.value)||0; actualizarSaldoEditor()">
+       <h3 style="margin-top:0">Editar Pedido #${p.id}</h3>
+       <div class="grupo">
+         <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">Total del pedido</label>
+         <input type="number" id="edit-total" inputmode="decimal" step="any" min="0" value="${p.total || 0}" oninput="pedidoEditando.total=parseFloat(this.value)||0; actualizarSaldoEditor()">
          <div style="font-size:12px; color:#64748b; margin-top:6px;">Se actualiza al cambiar cantidades o precios. También puedes escribir el total que quieras.</div>
        </div>
-       <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:14px; margin-bottom:15px;">
-         <label style="display:block; margin-bottom:5px; font-size:12px; color:#92400e;">💰 ANTICIPO RECIBIDO ($)</label>
-         <input type="number" id="edit-anticipo" value="${p.anticipo || ''}" placeholder="0" inputmode="decimal" step="any" min="0" style="width:100%; border:1px solid #fde68a; border-radius:6px; padding:8px; box-sizing:border-box; font-size:16px;" oninput="pedidoEditando.anticipo=parseFloat(this.value)||0; actualizarSaldoEditor()">
+       <div class="grupo">
+         <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">Anticipo recibido</label>
+         <input type="number" id="edit-anticipo" value="${p.anticipo || ''}" placeholder="0" inputmode="decimal" step="any" min="0" oninput="pedidoEditando.anticipo=parseFloat(this.value)||0; actualizarSaldoEditor()">
          <div style="margin-top:8px;">
-           <label style="font-size:11px; color:#92400e;">Método de pago del anticipo:</label>
-           <select id="edit-metodo-anticipo" onchange="pedidoEditando.metodoPagoAnticipo=this.value||null" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #fde68a;">
+           <label style="font-size:12px; color:#64748b;">Método de pago del anticipo:</label>
+           <select id="edit-metodo-anticipo" onchange="pedidoEditando.metodoPagoAnticipo=this.value||null">
              <option value="">Sin especificar</option>
-             <option value="Efectivo" ${(p.metodoPagoAnticipo==='Efectivo')?'selected':''}>💵 Efectivo</option>
-             <option value="Tarjeta" ${(p.metodoPagoAnticipo==='Tarjeta')?'selected':''}>💳 Tarjeta</option>
-             <option value="Transferencia" ${(p.metodoPagoAnticipo==='Transferencia')?'selected':''}>🏦 Transferencia</option>
+             <option value="Efectivo" ${(p.metodoPagoAnticipo==='Efectivo')?'selected':''}>Efectivo</option>
+             <option value="Tarjeta" ${(p.metodoPagoAnticipo==='Tarjeta')?'selected':''}>Tarjeta</option>
+             <option value="Transferencia" ${(p.metodoPagoAnticipo==='Transferencia')?'selected':''}>Transferencia</option>
            </select>
          </div>
          <div id="edit-saldo-info" style="margin-top:6px; font-size:12px; font-weight:600; color:#dc2626;"></div>
        </div>
        <div style="margin-bottom:15px;">
          <div style="margin-bottom:8px;">${itemsHtml}</div>
-         <button class="btn btn-ghost" style="padding:8px; font-size:13px; border:1px dashed #cbd5e1; width:100%; margin-bottom:15px;" onclick="window.addPlatilloEdit()">➕ Agregar Ítem</button>
+         <button class="btn btn-ghost" style="padding:8px; font-size:13px; border:1px dashed #cbd5e1; width:100%; margin-bottom:15px;" onclick="window.addPlatilloEdit()">Agregar producto</button>
          <div style="margin-bottom:8px;">${extrasHtml}</div>
-         <button class="btn btn-ghost" style="padding:8px; font-size:13px; border:1px dashed #cbd5e1; width:100%; margin-bottom:15px;" onclick="window.addExtraEdit()">➕ Agregar Extra</button>
+         <button class="btn btn-ghost" style="padding:8px; font-size:13px; border:1px dashed #cbd5e1; width:100%; margin-bottom:15px;" onclick="window.addExtraEdit()">Agregar Extra</button>
          <div>
-           <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">NOTAS U OBSERVACIONES</label>
-           <textarea id="edit-notas" rows="3" oninput="pedidoEditando.notas=this.value" style="width:100%; resize:none; padding:10px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">${escapeHtml(p.notas || '')}</textarea>
+           <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">Notas</label>
+           <textarea id="edit-notas" rows="3" oninput="pedidoEditando.notas=this.value">${escapeHtml(p.notas || '')}</textarea>
          </div>
        </div>
-       <button class="btn-primary" style="width:100%; padding:14px;" onclick="window.guardarEdicionPedido(${p.id})">💾 Guardar Cambios</button>
+       <button class="btn btn-primary" style="width:100%;" onclick="window.guardarEdicionPedido(${p.id})">Guardar Cambios</button>
        `;
 
       document.getElementById('modal-editar-body').innerHTML = html;
@@ -2810,7 +2787,7 @@
       if (!saldoDiv) return;
       if (anticipo > 0) {
         const saldo = total - anticipo;
-        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${dinero2(saldo)}` : '✅ Pedido liquidado con el anticipo';
+        saldoDiv.textContent = saldo > 0 ? `Saldo pendiente: $${dinero2(saldo)}` : 'Pedido liquidado con el anticipo';
         saldoDiv.style.color = saldo > 0 ? '#dc2626' : '#16a34a';
       } else {
         saldoDiv.textContent = '';
@@ -2898,7 +2875,7 @@
       if (promedioHoy > 0 && ventasHoy < promedioHoy * 0.80) {
         const caida = Math.round(((promedioHoy - ventasHoy) / promedioHoy) * 100);
         alertas.push({
-          tipo: 'rojo', icon: '📉',
+          tipo: 'rojo',
           titulo: `Ventas bajas hoy (${diasNombre[diaSemanaHoy]})`,
           detalle: `$${Math.round(ventasHoy).toLocaleString()} vendidos — ${caida}% por debajo de tu promedio de $${Math.round(promedioHoy).toLocaleString()} para ${diasNombre[diaSemanaHoy].toLowerCase()}s.`
         });
@@ -2913,7 +2890,7 @@
       if (promedioManana > promGlobal * 1.30 && promGlobal > 0) {
         const porcArriba = Math.round(((promedioManana - promGlobal) / promGlobal) * 100);
         alertas.push({
-          tipo: 'azul', icon: '📈',
+          tipo: 'azul',
           titulo: `Mañana (${diasNombre[diaManana]}) — Día de alta demanda`,
           detalle: `Históricamente vendes ${porcArriba}% más que el promedio general. Demanda estimada: ~$${Math.round(promedioManana).toLocaleString()}. Prepárate con inventario extra.`
         });
@@ -2925,7 +2902,7 @@
       if (pedidosManana.length > 0) {
         const totalManana = pedidosManana.reduce((s, p) => s + (p.total || 0), 0);
         alertas.push({
-          tipo: 'naranja', icon: '📦',
+          tipo: 'naranja',
           titulo: `${pedidosManana.length} pedido${pedidosManana.length > 1 ? 's' : ''} pendiente${pedidosManana.length > 1 ? 's' : ''} para mañana`,
           detalle: `Total comprometido: $${Math.round(totalManana).toLocaleString()}. Revisa que tengas stock suficiente.`
         });
@@ -2955,7 +2932,7 @@
         const diffDays = Math.ceil(Math.abs(new Date() - c.ultimaCompra) / (1000 * 60 * 60 * 24));
         if (diffDays > 30) {
           alertas.push({
-            tipo: 'naranja', icon: '😴',
+            tipo: 'naranja',
             titulo: `Cliente inactivo: ${c.nombre}`,
             detalle: `No ha pedido nada en ${diffDays} días. ¡Llamalo para que regrese!`
           });
@@ -2966,7 +2943,6 @@
         panel.style.display = 'block';
         lista.innerHTML = alertas.map(a => `
           <div class="alerta-item ${a.tipo}">
-            <div class="alerta-icon">${a.icon}</div>
             <div class="alerta-body">
               <strong>${escapeHtml(a.titulo)}</strong>
               <span>${a.detalle}</span>
@@ -3028,9 +3004,9 @@
           </td>
           <td style="padding:10px 8px; white-space:nowrap;">
             <button onclick="abrirFormUsuario('${u._id}')"
-              style="background:#8b5cf6; color:white; border:none; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:0.82rem; margin-right:4px;">✏️ Editar</button>
+              class="btn btn-ghost btn-chico">Editar</button>
             <button onclick="eliminarUsuario('${u._id}', this.closest('tr').cells[0].textContent)"
-              style="background:#ef4444; color:white; border:none; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:0.82rem;">🗑</button>
+              class="btn-icono" aria-label="Eliminar">${ICONO_BORRAR}</button>
           </td>
         </tr>`).join('');
 
@@ -3127,7 +3103,7 @@
 
         cancelarFormUsuario();
         await cargarUsuarios();
-        showToast(id ? 'Usuario actualizado ✅' : 'Usuario creado ✅', 'success');
+        showToast(id ? 'Usuario actualizado ' : 'Usuario creado ', 'success');
       } catch (e) {
         errEl.innerText = e.message;
         errEl.style.display = 'block';

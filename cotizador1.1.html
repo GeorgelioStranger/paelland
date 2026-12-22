@@ -802,11 +802,13 @@
       </div>
     </div>
 
-    <div class="tabs">
+    <div class="barra-tabs">
+      <div class="tabs">
       <button class="tab active" onclick="setTab('kilo')">Venta por kilo</button>
       <button class="tab" onclick="setTab('evento')">Eventos</button>
       <button class="tab" onclick="setTab('ventadirecta')">Mostrador</button>
-      <button class="tab" id="btn-editar-precios" style="display:none;" onclick="abrirPrecios()">✏️ Precios</button>
+      </div>
+      <button class="btn btn-ghost btn-chico" id="btn-editar-precios" style="display:none;" onclick="abrirPrecios()">Editar precios</button>
     </div>
 
     <!-- ===== PANEL KILO ===== -->
@@ -824,11 +826,11 @@
               <div style="display:grid; grid-template-columns: 85px 1fr; gap:8px;">
                 <select id="k-pais"
                   style="width:100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-family: inherit; font-size: 0.9rem; background: var(--bg-main);"
-                  onchange="if(this.value==='otro'){ let o = prompt('Ingresa el código de país con el signo + (ej. +54):'); if(o){ let opt = new Option('🌐 ' + o, o, true, true); this.add(opt, this.options[this.options.length-1]); this.value = o; } else { this.value = '+52'; } } kCalc()">
+                  onchange="if(this.value==='otro'){ let o = prompt('Ingresa el código de país con el signo + (ej. +54):'); if(o){ let opt = new Option('' + o, o, true, true); this.add(opt, this.options[this.options.length-1]); this.value = o; } else { this.value = '+52'; } } kCalc()">
                   <option value="+52" selected>🇲🇽 +52</option>
                   <option value="+1">🇺🇸 +1</option>
                   <option value="+34">🇪🇸 +34</option>
-                  <option value="otro">🌐 Otro...</option>
+                  <option value="otro">Otro...</option>
                 </select>
                 <input type="tel" id="k-telefono" placeholder="1234567890" style="width:100%; min-width:0;"
                   oninput="kCalc()">
@@ -942,35 +944,31 @@
                 aria-label="Total del pedido" oninput="editarTotal('k')" onblur="salirTotal('k')"></span>
           </div>
           <div class="total-hint" id="k-total-hint"></div>
-          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-top:10px;">
-            <div style="font-weight:600; font-size:0.82rem; color:#92400e; margin-bottom:6px;">💰 Anticipo recibido <span style="font-weight:400; color:#b45309;">(opcional)</span></div>
+          <div class="grupo">
+            <div class="grupo-t">Anticipo recibido <span>(opcional)</span></div>
             <input type="number" id="k-anticipo" placeholder="$0.00" min="0" step="0.01"
-              style="width:100%; border:1px solid #fde68a; border-radius:8px; padding:7px 10px; font-size:0.95rem; background:#fffef0; box-sizing:border-box;"
               oninput="actualizarAnticipo('k')">
             <div id="k-metodo-anticipo" style="display:none; margin-top:8px; display:none;">
-              <div style="font-size:0.78rem; color:#92400e; margin-bottom:4px;">Método de pago del anticipo:</div>
+              <div class="grupo-sub">Método de pago del anticipo:</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="seleccionarMetodoAnticipo('k','Efectivo')" id="k-ma-Efectivo"
-                  style="flex:1; padding:5px 8px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.78rem; cursor:pointer;">💵 Efectivo</button>
-                <button type="button" onclick="seleccionarMetodoAnticipo('k','Tarjeta')" id="k-ma-Tarjeta"
-                  style="flex:1; padding:5px 8px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.78rem; cursor:pointer;">💳 Tarjeta</button>
-                <button type="button" onclick="seleccionarMetodoAnticipo('k','Transferencia')" id="k-ma-Transferencia"
-                  style="flex:1; padding:5px 8px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.78rem; cursor:pointer;">🏦 Transf.</button>
+                <button type="button" onclick="seleccionarMetodoAnticipo('k','Efectivo')" id="k-ma-Efectivo" class="metodo">Efectivo</button>
+                <button type="button" onclick="seleccionarMetodoAnticipo('k','Tarjeta')" id="k-ma-Tarjeta" class="metodo">Tarjeta</button>
+                <button type="button" onclick="seleccionarMetodoAnticipo('k','Transferencia')" id="k-ma-Transferencia" class="metodo">Transf.</button>
               </div>
             </div>
             <div id="k-saldo-info" style="display:none; font-size:0.82rem; color:#dc2626; font-weight:600; margin-top:6px;"></div>
           </div>
           <div class="qbox-actions">
             <button id="k-btn-enviar" class="btn btn-primary btn-disabled" style="width:100%"
-              onclick="enviarWhatsAppAutomatico('k')">✅ Enviar a WhatsApp</button>
+              onclick="enviarWhatsAppAutomatico('k')">Enviar a WhatsApp</button>
             <button id="k-btn-guardar" class="btn btn-secondary btn-disabled" style="width:100%"
-              onclick="guardarPedido('k')">💾 Guardar Pedido (Admin)</button>
+              onclick="guardarPedido('k')">Guardar pedido</button>
           </div>
         </div>
 
         <details class="card" style="margin-top: 20px; border:none; padding:0;">
           <summary>
-            <div class="summary-card"><span>📋 Borradores Locales</span></div>
+            <div class="summary-card"><span>Borradores</span></div>
           </summary>
           <div class="details-body" id="k-saved-container"></div>
         </details>
@@ -992,11 +990,11 @@
               <div style="display:grid; grid-template-columns: 85px 1fr; gap:8px;">
                 <select id="e-pais"
                   style="width:100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-family: inherit; font-size: 0.9rem; background: var(--bg-main);"
-                  onchange="if(this.value==='otro'){ let o = prompt('Ingresa el código de país con el signo + (ej. +54):'); if(o){ let opt = new Option('🌐 ' + o, o, true, true); this.add(opt, this.options[this.options.length-1]); this.value = o; } else { this.value = '+52'; } } eCalc()">
+                  onchange="if(this.value==='otro'){ let o = prompt('Ingresa el código de país con el signo + (ej. +54):'); if(o){ let opt = new Option('' + o, o, true, true); this.add(opt, this.options[this.options.length-1]); this.value = o; } else { this.value = '+52'; } } eCalc()">
                   <option value="+52" selected>🇲🇽 +52</option>
                   <option value="+1">🇺🇸 +1</option>
                   <option value="+34">🇪🇸 +34</option>
-                  <option value="otro">🌐 Otro...</option>
+                  <option value="otro">Otro...</option>
                 </select>
                 <input type="tel" id="e-telefono" placeholder="1234567890" style="width:100%; min-width:0;"
                   oninput="eCalc()">
@@ -1102,35 +1100,31 @@
                 aria-label="Total del pedido" oninput="editarTotal('e')" onblur="salirTotal('e')"></span>
           </div>
           <div class="total-hint" id="e-total-hint"></div>
-          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-top:10px;">
-            <div style="font-weight:600; font-size:0.82rem; color:#92400e; margin-bottom:6px;">💰 Anticipo recibido <span style="font-weight:400; color:#b45309;">(opcional)</span></div>
+          <div class="grupo">
+            <div class="grupo-t">Anticipo recibido <span>(opcional)</span></div>
             <input type="number" id="e-anticipo" placeholder="$0.00" min="0" step="0.01"
-              style="width:100%; border:1px solid #fde68a; border-radius:8px; padding:7px 10px; font-size:0.95rem; background:#fffef0; box-sizing:border-box;"
               oninput="actualizarAnticipo('e')">
             <div id="e-metodo-anticipo" style="display:none;">
               <div style="font-size:0.78rem; color:#92400e; margin-bottom:4px; margin-top:8px;">Método de pago del anticipo:</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="seleccionarMetodoAnticipo('e','Efectivo')" id="e-ma-Efectivo"
-                  style="flex:1; padding:5px 8px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.78rem; cursor:pointer;">💵 Efectivo</button>
-                <button type="button" onclick="seleccionarMetodoAnticipo('e','Tarjeta')" id="e-ma-Tarjeta"
-                  style="flex:1; padding:5px 8px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.78rem; cursor:pointer;">💳 Tarjeta</button>
-                <button type="button" onclick="seleccionarMetodoAnticipo('e','Transferencia')" id="e-ma-Transferencia"
-                  style="flex:1; padding:5px 8px; border-radius:8px; border:1.5px solid #d1d5db; background:white; font-size:0.78rem; cursor:pointer;">🏦 Transf.</button>
+                <button type="button" onclick="seleccionarMetodoAnticipo('e','Efectivo')" id="e-ma-Efectivo" class="metodo">Efectivo</button>
+                <button type="button" onclick="seleccionarMetodoAnticipo('e','Tarjeta')" id="e-ma-Tarjeta" class="metodo">Tarjeta</button>
+                <button type="button" onclick="seleccionarMetodoAnticipo('e','Transferencia')" id="e-ma-Transferencia" class="metodo">Transf.</button>
               </div>
             </div>
             <div id="e-saldo-info" style="display:none; font-size:0.82rem; color:#dc2626; font-weight:600; margin-top:6px;"></div>
           </div>
           <div class="qbox-actions">
             <button id="e-btn-enviar" class="btn btn-primary btn-disabled" style="width:100%"
-              onclick="enviarWhatsAppAutomatico('e')">✅ Enviar a WhatsApp</button>
+              onclick="enviarWhatsAppAutomatico('e')">Enviar a WhatsApp</button>
             <button id="e-btn-guardar" class="btn btn-secondary btn-disabled" style="width:100%"
-              onclick="guardarPedido('e')">💾 Guardar Pedido (Admin)</button>
+              onclick="guardarPedido('e')">Guardar pedido</button>
           </div>
         </div>
 
         <details class="card" style="margin-top: 20px; border:none; padding:0;">
           <summary>
-            <div class="summary-card"><span>📋 Borradores Locales</span></div>
+            <div class="summary-card"><span>Borradores</span></div>
           </summary>
           <div class="details-body" id="e-saved-container"></div>
         </details>
@@ -1178,13 +1172,12 @@
           </div>
 
           <button class="btn btn-primary" style="width:100%; margin-top:25px; padding:16px; font-size:1.1rem;"
-            onclick="abrirModalPagoVD()">💾 Completar e ingresar venta al sistema</button>
+            onclick="abrirModalPagoVD()">Registrar venta</button>
         </div>
 
         <!-- HISTORIAL EN VIVO DE VD -->
         <div class="card" style="margin-top: 25px;">
-          <h3 style="margin:0 0 15px 0; font-size:1.1rem; color:var(--brand-black);">📊 Últimas Ventas Directas
-            Registradas Hoy</h3>
+          <h3 style="margin:0 0 15px 0; font-size:1.1rem; color:var(--brand-black);">Ventas de hoy</h3>
           <div id="vd-historial-envivo" style="font-size:0.9rem; color:var(--text-muted);">
             Cargando historial desde la nube...
           </div>
@@ -1724,7 +1717,7 @@
         metodoDiv.style.display = 'block';
         const saldo = total - monto;
         saldoDiv.style.display = 'block';
-        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: ${dinero(saldo)}` : '✅ Pedido liquidado con el anticipo';
+        saldoDiv.textContent = saldo > 0 ? `Saldo pendiente: ${dinero(saldo)}` : 'Pedido liquidado con el anticipo';
         saldoDiv.style.color = saldo > 0 ? '#dc2626' : '#16a34a';
       } else {
         metodoDiv.style.display = 'none';
@@ -1732,7 +1725,7 @@
         anticipoMetodo[tipo] = null;
         ['Efectivo','Tarjeta','Transferencia'].forEach(m => {
           const btn = document.getElementById(`${tipo}-ma-${m}`);
-          if (btn) { btn.style.background = 'white'; btn.style.color = ''; btn.style.borderColor = '#d1d5db'; }
+          if (btn) { btn.classList.remove('elegido'); }
         });
       }
     }
@@ -1742,8 +1735,8 @@
       ['Efectivo','Tarjeta','Transferencia'].forEach(m => {
         const btn = document.getElementById(`${tipo}-ma-${m}`);
         if (!btn) return;
-        if (m === metodo) { btn.style.background = '#D85A30'; btn.style.color = 'white'; btn.style.borderColor = '#D85A30'; }
-        else { btn.style.background = 'white'; btn.style.color = ''; btn.style.borderColor = '#d1d5db'; }
+        if (m === metodo) { btn.classList.add('elegido'); }
+        else { btn.classList.remove('elegido'); }
       });
     }
 
@@ -1778,7 +1771,7 @@
       if (saldoDiv) saldoDiv.style.display = 'none';
       ['Efectivo','Tarjeta','Transferencia'].forEach(m => {
         const btn = document.getElementById(`${tipo}-ma-${m}`);
-        if (btn) { btn.style.background = 'white'; btn.style.color = ''; btn.style.borderColor = '#d1d5db'; }
+        if (btn) { btn.classList.remove('elegido'); }
       });
     }
 
@@ -1794,7 +1787,7 @@
       localStorage.setItem("Pedidos", JSON.stringify(saved));
       folioSinGuardar[tipo] = ok ? null : data.folio;
       guardarPedidosGuardados(tipo);
-      if (!ok) alert("⚠️ El pedido NO se guardó en Administración. Revisa tu conexión y vuelve a intentarlo; los datos siguen en pantalla y en Borradores.");
+      if (!ok) alert("El pedido NO se guardó en Administración. Revisa tu conexión y vuelve a intentarlo; los datos siguen en pantalla y en Borradores.");
       return ok;
     }
 
@@ -1818,7 +1811,7 @@
       pedidoEnCurso[tipo] = true;
       const botones = [document.getElementById(tipo + "-btn-enviar"), document.querySelector(".btn-confirm-mobile")];
       const textos = botones.map(b => b.innerHTML);
-      botones.forEach(b => { b.innerHTML = "⏳ Enviando..."; b.disabled = true; });
+      botones.forEach(b => { b.innerHTML = "Enviando..."; b.disabled = true; });
       try {
         if (!await registrarPedido(tipo, data)) return;
         // Ya quedó guardado: se limpia el formulario aunque falle WhatsApp, para no registrarlo dos veces
@@ -2100,8 +2093,8 @@
         // Notificación visual de éxito
         let btn = document.querySelector('#panel-ventadirecta .btn-primary');
         let oldText = btn.innerHTML;
-        btn.innerHTML = '✅ VENTA REGISTRADA CORRECTAMENTE';
-        btn.style.background = '#22c55e';
+        btn.innerHTML = 'Venta registrada';
+        btn.style.background = '#15803d';
         setTimeout(() => {
           btn.innerHTML = oldText;
           btn.style.background = ''; // vuelve a CSS original
@@ -2182,25 +2175,15 @@
     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); justify-content:center; align-items:center; z-index:3000;">
     <div
       style="background:white; border-radius:24px; padding:28px; max-width:380px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.25);">
-      <div style="font-size:2rem; margin-bottom:8px;">💳</div>
       <h3 style="margin:0 0 6px 0; font-size:1.3rem; color:#1e293b;">Método de Pago</h3>
       <p style="color:#6b7280; margin-bottom:22px; font-size:0.9rem;">¿Cómo pagó el cliente?</p>
       <div style="display:flex; flex-direction:column; gap:12px;">
-        <button onclick="guardarVentaDirecta('Efectivo')"
-          style="background:#10b981; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer; transition:opacity 0.2s;"
-          onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">💵 Efectivo</button>
-        <button onclick="guardarVentaDirecta('Tarjeta')"
-          style="background:#3b82f6; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer; transition:opacity 0.2s;"
-          onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">💳 Tarjeta</button>
-        <button onclick="guardarVentaDirecta('Transferencia')"
-          style="background:#8b5cf6; color:white; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer; transition:opacity 0.2s;"
-          onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">🏦 Transferencia</button>
-        <button onclick="guardarVentaDirecta(null)"
-          style="background:#f3f4f6; color:#4b5563; border:none; padding:10px; border-radius:14px; font-size:0.9rem; cursor:pointer;">Registrar
+        <button onclick="guardarVentaDirecta('Efectivo')" class="opcion">Efectivo</button>
+        <button onclick="guardarVentaDirecta('Tarjeta')" class="opcion">Tarjeta</button>
+        <button onclick="guardarVentaDirecta('Transferencia')" class="opcion">Transferencia</button>
+        <button onclick="guardarVentaDirecta(null)" class="opcion suave">Registrar
           sin método de pago</button>
-        <button onclick="document.getElementById('modalPagoVD').style.display='none'"
-          style="background:none; border:1px solid #e2e8f0; color:#94a3b8; padding:8px; border-radius:14px; font-size:0.85rem; cursor:pointer; margin-top:4px;">✕
-          Cancelar</button>
+        <button class="opcion suave" onclick="document.getElementById('modalPagoVD').style.display='none'">Cancelar</button>
       </div>
     </div>
   </div>
@@ -2209,12 +2192,12 @@
   <div id="modalPrecios"
     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); justify-content:center; align-items:center; z-index:5500;">
     <div style="background:white; border-radius:24px; padding:24px; max-width:560px; width:94%; max-height:90vh; overflow-y:auto;">
-      <h3 style="margin:0 0 4px;">✏️ Precios de los productos</h3>
+      <h3 style="margin:0 0 4px;">Precios de los productos</h3>
       <p style="color:#6b7280; margin-bottom:16px; font-size:0.9rem;">Quedan guardados para todos. Deja vacío lo que no vendas en esa presentación.</p>
       <div class="precio-grid" style="font-weight:700; color:var(--text-muted);"><span>Producto</span><span>Kilo</span><span>½ kilo</span><span>Persona</span></div>
       <div id="precios-lista"></div>
       <div style="display:flex; gap:10px; margin-top:16px;">
-        <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('modalPrecios').style.display='none'">Cancelar</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="document.getElementById('modalPrecios').style.display='none'">Cancelar</button>
         <button class="btn btn-primary" style="flex:1;" onclick="guardarPrecios()">Guardar</button>
       </div>
     </div>
