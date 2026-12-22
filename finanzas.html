@@ -431,7 +431,12 @@
         width: 100%;
       }
     }
-  </style>
+  
+    .sueldos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .sueldo-box { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px; display: grid; gap: 10px; }
+    .sueldo-box .nombre { font-weight: 700; font-size: 1.05rem; }
+    .sueldo-box .resumen { font-size: 0.82rem; color: #64748b; }
+</style>
 </head>
 
 <body>
@@ -592,6 +597,15 @@
       </div>
     </div>
 
+    <!-- Sueldos -->
+    <div class="sec-card" id="seccion-sueldos" style="margin-bottom:24px;">
+      <h3>👨‍🍳 Sueldos de empleados</h3>
+      <p style="font-size:0.88rem; color:#64748b; margin-bottom:16px;">Registra un pago cuando lo necesites y por la cantidad que quieras. Se suma solo a los gastos.</p>
+      <div class="sueldos-grid" id="sueldos-empleados"></div>
+      <h4 style="margin:20px 0 8px;">Últimos pagos</h4>
+      <div id="sueldos-historial"></div>
+    </div>
+
     <!-- Gráficas solo admin al final -->
     <div class="charts-grid" id="charts-section" style="display:none;">
       <div class="chart-card">
@@ -642,6 +656,7 @@
       // Cargar período inicial
       seleccionarPeriodo('hoy', document.getElementById('btn-hoy'));
       
+      iniciarSueldos();
       toggleInsumoFields(); // Inicializar estado campos
     };
 
@@ -770,7 +785,7 @@
         document.getElementById('gastos-lista').innerHTML = '<div style="color:#9ca3af;text-align:center;padding:30px;">Sin gastos en este período.</div>';
         return;
       }
-      const catColors = { Insumos: '#f59e0b', Transporte: '#3b82f6', Personal: '#8b5cf6', Otro: '#6b7280' };
+      const catColors = { Insumos: '#f59e0b', Transporte: '#3b82f6', Personal: '#8b5cf6', Sueldos: '#8b5cf6', Otro: '#6b7280' };
       const html = gastos.map(g => `
         <div class="gasto-item">
           <div>
@@ -841,6 +856,96 @@
       });
     }
 
+    // ==================== SUELDOS ====================
+    let empleados = [{ id: 1, nombre: 'Empleado 1' }, { id: 2, nombre: 'Empleado 2' }, { id: 3, nombre: 'Empleado 3' }];
+    let pagosSueldos = [];
+    const pesos = n => '$' + (n || 0).toLocaleString('es-MX', { maximumFractionDigits: 2 });
+    const attr = t => escapeHtml(String(t ?? '')).replace(/"/g, '&quot;');
+    function hoyLocal() {
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    async function iniciarSueldos() {
+      try {
+        const res = await authFetch('/configuracion/empleados');
+        const { valor } = await res.json();
+        if (Array.isArray(valor) && valor.length) empleados = valor;
+      } catch (e) { console.warn('No se pudieron cargar los empleados', e); }
+      document.getElementById('sueldos-empleados').innerHTML = empleados.map(e => `
+        <div class="sueldo-box">
+          <input type="text" class="nombre" id="emp-nombre-${e.id}" value="${attr(e.nombre)}" maxlength="80" aria-label="Nombre del empleado" title="Toca para cambiar el nombre" onchange="renombrarEmpleado(${e.id})">
+          <div class="resumen" id="emp-resumen-${e.id}"></div>
+          <input type="number" id="emp-monto-${e.id}" placeholder="Cantidad a pagar ($)" min="0" step="any" inputmode="decimal" aria-label="Cantidad a pagar">
+          <input type="date" id="emp-fecha-${e.id}" value="${hoyLocal()}" aria-label="Fecha del pago">
+          <input type="text" id="emp-nota-${e.id}" placeholder="Nota (opcional): semana, bono..." maxlength="120" aria-label="Nota">
+          <button class="btn-registrar" id="emp-btn-${e.id}" onclick="pagarSueldo(${e.id})">Registrar pago</button>
+        </div>`).join('');
+      cargarSueldos();
+    }
+
+    async function cargarSueldos() {
+      try {
+        const res = await authFetch('/gastos?sueldos=1');
+        if (!res.ok) throw new Error();
+        pagosSueldos = await res.json();
+      } catch (e) {
+        document.getElementById('sueldos-historial').innerHTML = '<div style="color:#ef4444;">No se pudieron cargar los pagos.</div>';
+        return;
+      }
+      pagosSueldos.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+      const mes = hoyLocal().slice(0, 7);
+      empleados.forEach(e => {
+        const suyos = pagosSueldos.filter(p => p.empleadoId === e.id);
+        const delMes = suyos.filter(p => (p.fecha || '').startsWith(mes)).reduce((s, p) => s + p.monto, 0);
+        document.getElementById(`emp-resumen-${e.id}`).textContent =
+          `Este mes: ${pesos(delMes)}` + (suyos.length ? ` · Último: ${pesos(suyos[0].monto)} (${suyos[0].fecha})` : ' · Sin pagos aún');
+      });
+      document.getElementById('sueldos-historial').innerHTML = pagosSueldos.slice(0, 15).map(p => `
+        <div class="gasto-item">
+          <div><strong>${escapeHtml(p.descripcion)}</strong><div style="font-size:0.78rem; color:#9ca3af;">${escapeHtml(p.fecha || '')}</div></div>
+          <div style="display:flex; align-items:center; gap:8px;"><span class="gasto-monto">${pesos(p.monto)}</span>
+            <button class="btn-del" onclick="eliminarGasto('${p._id}')" title="Eliminar">🗑</button></div>
+        </div>`).join('') || '<div style="color:#9ca3af;">Todavía no hay pagos registrados.</div>';
+    }
+
+    async function renombrarEmpleado(id) {
+      const input = document.getElementById(`emp-nombre-${id}`);
+      const emp = empleados.find(e => e.id === id);
+      const nombre = input.value.trim();
+      if (!nombre) { input.value = emp.nombre; return; }
+      const nuevos = empleados.map(e => e.id === id ? { ...e, nombre } : e);
+      try {
+        const res = await authFetch('/configuracion/empleados', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valor: nuevos })
+        });
+        if (!res.ok) throw new Error();
+        empleados = nuevos;
+      } catch (e) { input.value = emp.nombre; alert('No se pudo guardar el nombre.'); }
+    }
+
+    async function pagarSueldo(id) {
+      const campo = c => document.getElementById(`emp-${c}-${id}`);
+      const nombre = campo('nombre').value.trim() || empleados.find(e => e.id === id).nombre;
+      const monto = parseFloat(campo('monto').value);
+      if (!(monto > 0)) { alert('Escribe la cantidad a pagar.'); return; }
+      const nota = campo('nota').value.trim();
+      const btn = campo('btn');
+      btn.disabled = true; // evita registrar dos veces con doble toque
+      try {
+        const res = await authFetch('/gastos', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ descripcion: `Sueldo ${nombre}${nota ? ' — ' + nota : ''}`, monto, categoria: 'Sueldos', fecha: campo('fecha').value || hoyLocal(), empleadoId: id })
+        });
+        if (!res.ok) throw new Error();
+        campo('monto').value = '';
+        campo('nota').value = '';
+        cargarSueldos();
+        cargarDatos();
+      } catch (e) { alert('No se pudo registrar el pago.'); }
+      finally { btn.disabled = false; }
+    }
+
     // ==================== GASTOS CRUD ====================
     async function registrarGasto() {
       const desc = document.getElementById('gasto-desc').value.trim();
@@ -891,6 +996,7 @@
       try {
         await authFetch(`/gastos/${id}`, { method: 'DELETE' });
         cargarDatos();
+        cargarSueldos();
       } catch (e) { alert('Error al eliminar.'); }
     }
 

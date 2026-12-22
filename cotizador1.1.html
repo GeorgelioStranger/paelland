@@ -373,6 +373,80 @@
       font-size: 0.95rem;
     }
 
+    /* Renglón de paella por kilo (Venta por kilo y Mostrador) */
+    .paella-row {
+      display: grid;
+      grid-template-columns: 1fr auto 100px;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .paella-row:last-child { border-bottom: none; }
+    .paella-nombre { font-weight: 700; }
+
+    .paella-precio {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .paella-precio input { width: 90px; padding: 6px 8px; }
+    .kg-ctrl { display: flex; align-items: center; gap: 6px; }
+    .kg-ctrl input { width: 84px; padding: 10px 6px; text-align: center; font-weight: 800; font-size: 1.1rem; }
+
+    .kg-btn {
+      min-width: 46px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--brand-yellow-light);
+      color: var(--brand-black);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .kg-btn:active { transform: scale(0.95); }
+
+    .total-editable { display: flex; align-items: center; gap: 4px; }
+
+    .total-editable input {
+      width: 170px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 1.5rem;
+      padding: 6px 10px;
+      color: var(--brand-black);
+    }
+
+    .total-hint { font-size: 0.8rem; color: var(--text-muted); text-align: right; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--brand-red);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.8rem;
+    }
+
+    .precio-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .precio-grid input { padding: 8px; }
+
     .add-btn:hover {
       border-color: var(--brand-red);
       color: var(--brand-red);
@@ -648,6 +722,23 @@
         line-height: 1.6;
       }
     }
+
+    @media (max-width: 600px) {
+      .paella-row { grid-template-columns: 1fr auto; gap: 10px; }
+      .paella-row .kg-ctrl { grid-column: 1 / -1; grid-row: 2; }
+      .kg-ctrl input { flex: 1; width: auto; min-width: 0; }
+      .platillo-row, .extras-row { grid-template-columns: 1fr 78px 72px 34px; gap: 6px; }
+      .platillo-row input, .extras-row input { padding: 8px; }
+      /* Que nada se salga de la pantalla en el teléfono */
+      .metrics { gap: 8px; }
+      .metric { padding: 12px 6px; min-width: 0; }
+      .metric .mv { font-size: 1.25rem; }
+      .tabs { flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .tabs .tab { flex: 1 1 45%; padding: 10px 8px; font-size: 0.9rem; }
+      .form-content, .qbox-sticky-wrapper, .field { min-width: 0; }
+      #panel-ventadirecta .row { flex-direction: column; align-items: stretch !important; }
+      #panel-ventadirecta .field { flex: none !important; width: 100%; }
+    }
   </style>
 
 <body>
@@ -735,6 +826,7 @@
       <button class="tab active" onclick="setTab('kilo')">Venta por kilo</button>
       <button class="tab" onclick="setTab('evento')">Eventos y reuniones</button>
       <button class="tab" onclick="setTab('ventadirecta')">Venta directa (Local)</button>
+      <button class="tab" id="btn-editar-precios" style="display:none;" onclick="abrirPrecios()">✏️ Editar precios</button>
     </div>
 
     <!-- ===== PANEL KILO ===== -->
@@ -865,7 +957,11 @@
                 id="k-qfijo">30</span>)</span>
             <span id="k-qtraslado-val">$0</span>
           </div>
-          <div class="qline total"><span>Total</span><span id="k-qtotal">$0</span></div>
+          <div class="qline total" style="align-items:center;"><span>Total</span>
+            <span class="total-editable">$<input type="number" id="k-total" value="0" min="0" step="any" inputmode="decimal"
+                aria-label="Total del pedido" oninput="editarTotal('k')" onblur="salirTotal('k')"></span>
+          </div>
+          <div class="total-hint" id="k-total-hint"></div>
           <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-top:10px;">
             <div style="font-weight:600; font-size:0.82rem; color:#92400e; margin-bottom:6px;">💰 Anticipo recibido <span style="font-weight:400; color:#b45309;">(opcional)</span></div>
             <input type="number" id="k-anticipo" placeholder="$0.00" min="0" step="0.01"
@@ -969,8 +1065,8 @@
           </div>
           <div id="e-platillos"></div>
           <button class="add-btn" onclick="eAddPlatillo()" style="margin-top:4px;">+ Agregar platillo</button>
-          <div class="warn-msg" id="e-min-warn" style="display:none; margin-top:10px;">Se requieren mínimo 7 personas
-            para servicio a eventos.</div>
+          <div class="warn-msg" id="e-min-warn" style="display:none; margin-top:10px;">Pedido de menos de 7 personas.
+            Puedes registrarlo sin problema.</div>
         </div>
 
         <details>
@@ -1021,7 +1117,11 @@
                 id="e-qfijo">30</span>)</span>
             <span id="e-qtraslado-val">$0</span>
           </div>
-          <div class="qline total"><span>Total</span><span id="e-qtotal">$0</span></div>
+          <div class="qline total" style="align-items:center;"><span>Total</span>
+            <span class="total-editable">$<input type="number" id="e-total" value="0" min="0" step="any" inputmode="decimal"
+                aria-label="Total del pedido" oninput="editarTotal('e')" onblur="salirTotal('e')"></span>
+          </div>
+          <div class="total-hint" id="e-total-hint"></div>
           <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-top:10px;">
             <div style="font-weight:600; font-size:0.82rem; color:#92400e; margin-bottom:6px;">💰 Anticipo recibido <span style="font-weight:400; color:#b45309;">(opcional)</span></div>
             <input type="number" id="e-anticipo" placeholder="$0.00" min="0" step="0.01"
@@ -1079,16 +1179,17 @@
             </div>
           </div>
 
-          <div id="vd-productos-container" style="margin-bottom:15px; display:flex; flex-direction:column; gap:10px;">
-          </div>
-          <button class="btn btn-secondary" onclick="agregarProductoVentaDirecta()"
-            style="border-radius:var(--radius-sm);">+ Agregar producto</button>
+          <div id="vd-items" style="margin-bottom:15px;"></div>
+          <div id="vd-extras"></div>
+          <button class="add-btn" onclick="vdAddExtra()">+ Agregar otro producto (refresco, pan, etc.)</button>
 
           <div class="row" style="margin-top:20px; display:flex; gap:15px; align-items:flex-end;">
             <div class="field" style="flex:1;">
               <label>Total de la venta ($)</label>
-              <input type="number" id="vd-total" step="0.01" placeholder="0.00" readonly
-                style="background:var(--bg-main); font-weight:800; font-size:1.2rem; color:var(--brand-black);">
+              <input type="number" id="vd-total" step="any" min="0" inputmode="decimal" placeholder="0.00"
+                oninput="editarTotal('vd')" onblur="salirTotal('vd')"
+                style="font-weight:800; font-size:1.2rem; color:var(--brand-black);">
+              <div class="total-hint" id="vd-total-hint" style="text-align:left;">Puedes cambiar el total a mano.</div>
             </div>
             <div class="field" style="flex:2;">
               <label>Notas (opcional)</label>
@@ -1113,34 +1214,179 @@
   </div> <!-- /main-wrapper -->
 
   <script>
-    const DIAS_FINDE = ["sab", "dom"];
-    const K_ITEMS_SEMANA = [
-      { nombre: "Paella mar y tierra — kilo", precio: 350, kilos: 1, cantidad: 0 },
-      { nombre: "Paella mar y tierra — medio kilo", precio: 180, kilos: 0.5, cantidad: 0 },
-    ];
-    const K_ITEMS_FINDE = [
-      { nombre: "Paella mar y tierra — kilo", precio: 350, kilos: 1, cantidad: 0 },
-      { nombre: "Paella mar y tierra — medio kilo", precio: 180, kilos: 0.5, cantidad: 0 },
-      { nombre: "Paella negra — kilo", precio: 350, kilos: 1, cantidad: 0 },
-      { nombre: "Paella negra — medio kilo", precio: 180, kilos: 0.5, cantidad: 0 },
-      { nombre: "Paella de carnes — kilo", precio: 310, kilos: 1, cantidad: 0 },
-      { nombre: "Paella de carnes — medio kilo", precio: 160, kilos: 0.5, cantidad: 0 }
-    ];
-    const E_MENU = [
-      { nombre: "Paella mar y tierra", precio: 200, personas: 0 },
-      { nombre: "Paella negra", precio: 200, personas: 0 },
-      { nombre: "Paella de carnes", precio: 180, personas: 0 },
-      { nombre: "Fideuá", precio: 200, personas: 0 },
-      { nombre: "Vegetariana", precio: 170, personas: 0 },
+    // Catálogo de precios. Estos son los de fábrica; los que edite el admin llegan de /configuracion/precios.
+    // kilo/medio vacíos = no se vende por kilo.
+    let PRECIOS = [
+      { nombre: "Paella mar y tierra", kilo: 350, medio: 180, persona: 200 },
+      { nombre: "Paella negra", kilo: 350, medio: 180, persona: 200 },
+      { nombre: "Paella de carnes", kilo: 310, medio: 160, persona: 180 },
+      { nombre: "Fideuá", kilo: null, medio: null, persona: 200 },
+      { nombre: "Vegetariana", kilo: null, medio: null, persona: 170 },
     ];
 
-    let kItems = K_ITEMS_SEMANA.map(i => ({ ...i }));
+    const redondear = n => Math.round((n + Number.EPSILON) * 100) / 100;
+    const dinero = n => "$" + redondear(n || 0).toLocaleString("es-MX", { maximumFractionDigits: 2 });
+    const escAttr = str => String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]);
+
+    const nuevasPaellas = () => PRECIOS.filter(p => p.kilo > 0)
+      .map(p => ({ nombre: p.nombre, kg: 0, precio: p.kilo, medio: p.medio, precioEditado: false }));
+    const nuevoMenuEvento = () => PRECIOS.filter(p => p.persona > 0)
+      .map(p => ({ nombre: p.nombre, precio: p.persona, personas: 0 }));
+
+    // Paellas por kilo: k = Venta por kilo, vd = Mostrador
+    const paellas = { k: nuevasPaellas(), vd: nuevasPaellas() };
+    let vdExtras = [];
     let kEsFinde = false;
     let kEntrega = "pickup";
     let kExtras = [];
-    let eItems = E_MENU.map(i => ({ ...i }));
+    let eItems = nuevoMenuEvento();
     let eEntrega = "pickup";
     let eExtras = [];
+
+    // ---------- PAELLAS POR KILO ----------
+    // Medio kilo exacto usa el precio de medio kilo; cualquier otra cantidad es kg × precio por kilo.
+    function lineaPaella(it) {
+      const esMedio = it.kg === 0.5 && !it.precioEditado && it.medio > 0;
+      return esMedio
+        ? { tipo: "medio kilo", cantidad: 1, kilos: 0.5, precio: it.medio, subtotal: it.medio }
+        : { tipo: "kilo", cantidad: it.kg, kilos: 1, precio: it.precio, subtotal: redondear(it.kg * it.precio) };
+    }
+
+    function itemsPaella(t) {
+      const sep = t === "k" ? " — " : " - ";
+      return paellas[t].filter(it => it.kg > 0).map(it => {
+        const l = lineaPaella(it);
+        return { nombre: it.nombre + sep + l.tipo, cantidad: l.cantidad, kilos: l.kilos, precio: l.precio };
+      });
+    }
+
+    const kilosDe = t => redondear(paellas[t].reduce((s, it) => s + it.kg, 0));
+    const lineasPaellaHtml = t => paellas[t].filter(it => it.kg > 0)
+      .map(it => `<div class="qline"><span>${escAttr(it.nombre)} · ${it.kg} kg</span><span>${dinero(lineaPaella(it).subtotal)}</span></div>`).join("");
+    const recalcular = t => t === "k" ? kCalc() : vdCalc();
+
+    function renderPaellas(t) {
+      document.getElementById(`${t}-items`).innerHTML = paellas[t].map((it, i) => `
+    <div class="paella-row">
+      <div>
+        <div class="paella-nombre">${escAttr(it.nombre)}</div>
+        <div class="paella-precio">$<input type="number" min="0" step="any" inputmode="decimal" value="${it.precio}"
+          aria-label="Precio por kilo de ${escAttr(it.nombre)}" oninput="setPrecioKg('${t}',${i},this.value)"> por kilo</div>
+      </div>
+      <div class="kg-ctrl">
+        <button type="button" class="kg-btn" aria-label="Quitar medio kilo" onclick="sumarKg('${t}',${i},-0.5)">−½</button>
+        <input type="number" id="${t}-kg-${i}" min="0" step="any" inputmode="decimal" placeholder="0" value="${it.kg || ""}"
+          aria-label="Kilos de ${escAttr(it.nombre)}" oninput="setKg('${t}',${i},this.value)"><span>kg</span>
+        <button type="button" class="kg-btn" aria-label="Agregar medio kilo" onclick="sumarKg('${t}',${i},0.5)">+½</button>
+        <button type="button" class="kg-btn" aria-label="Agregar un kilo" onclick="sumarKg('${t}',${i},1)">+1</button>
+      </div>
+      <div class="sub-price" id="${t}-sub-${i}">${dinero(lineaPaella(it).subtotal)}</div>
+    </div>`).join("");
+    }
+
+    function refrescarPaella(t, i) {
+      document.getElementById(`${t}-sub-${i}`).textContent = dinero(lineaPaella(paellas[t][i]).subtotal);
+      recalcular(t);
+    }
+    function setKg(t, i, valor) { paellas[t][i].kg = Math.max(0, parseFloat(valor) || 0); refrescarPaella(t, i); }
+    function setPrecioKg(t, i, valor) {
+      paellas[t][i].precio = Math.max(0, parseFloat(valor) || 0);
+      paellas[t][i].precioEditado = true;
+      refrescarPaella(t, i);
+    }
+    function sumarKg(t, i, d) {
+      const it = paellas[t][i];
+      it.kg = Math.max(0, redondear(it.kg + d));
+      document.getElementById(`${t}-kg-${i}`).value = it.kg || "";
+      refrescarPaella(t, i);
+    }
+
+    // ---------- TOTAL EDITABLE ----------
+    // calc = suma automática; manual = lo que escribió el usuario (null = automático).
+    // Si cambian los productos, el total vuelve a ser automático para no cobrar un total viejo.
+    const totales = { k: { calc: 0, manual: null }, e: { calc: 0, manual: null }, vd: { calc: 0, manual: null } };
+    const totalFinal = t => totales[t].manual ?? totales[t].calc;
+
+    function ponerTotal(t, calc) {
+      calc = redondear(calc);
+      if (calc !== totales[t].calc) totales[t].manual = null;
+      totales[t].calc = calc;
+      const input = document.getElementById(`${t}-total`);
+      if (document.activeElement !== input) input.value = totalFinal(t);
+      mostrarAvisoTotal(t);
+    }
+    function mostrarAvisoTotal(t) {
+      const { calc, manual } = totales[t];
+      document.getElementById(`${t}-total-hint`).innerHTML = manual !== null && manual !== calc
+        ? `Total ajustado a mano (calculado: ${dinero(calc)}) <button type="button" class="link-btn" onclick="restablecerTotal('${t}')">Restablecer</button>`
+        : "Puedes cambiar el total a mano.";
+      if (t !== "vd") {
+        actualizarAnticipo(t);
+        document.getElementById(`${t}-m-total`).textContent = dinero(totalFinal(t));
+      }
+      updateMobileSummary();
+    }
+    function editarTotal(t) {
+      const v = parseFloat(document.getElementById(`${t}-total`).value);
+      totales[t].manual = isNaN(v) ? null : Math.max(0, v);
+      mostrarAvisoTotal(t);
+    }
+    function salirTotal(t) { document.getElementById(`${t}-total`).value = totalFinal(t); }
+    function restablecerTotal(t) { totales[t].manual = null; salirTotal(t); mostrarAvisoTotal(t); }
+
+    // ---------- EDITAR PRECIOS (solo admin) ----------
+    function aplicarPrecios(nuevos) {
+      const viejos = PRECIOS;
+      PRECIOS = nuevos;
+      ["k", "vd"].forEach(t => {
+        const antes = paellas[t];
+        paellas[t] = nuevasPaellas().map(n => {
+          const a = antes.find(x => x.nombre === n.nombre);
+          return !a ? n : a.precioEditado ? a : { ...n, kg: a.kg };
+        });
+        renderPaellas(t);
+      });
+      // En eventos solo se actualiza lo que seguía con el precio de lista
+      eItems.forEach(it => {
+        const v = viejos.find(p => p.nombre === it.nombre), n = nuevos.find(p => p.nombre === it.nombre);
+        if (v && n && it.precio === v.persona && n.persona > 0) it.precio = n.persona;
+      });
+      eRenderPlatillos();
+      kCalc(); eCalc(); vdCalc();
+    }
+
+    async function cargarPrecios() {
+      try {
+        const res = await fetch("/configuracion/precios", { headers: { "Authorization": "Bearer " + authToken } });
+        const { valor } = await res.json();
+        if (Array.isArray(valor) && valor.length) aplicarPrecios(valor);
+      } catch (e) { console.warn("No se pudieron cargar los precios guardados; se usan los de fábrica.", e); }
+    }
+
+    function abrirPrecios() {
+      const celda = (p, i, campo) => `<input type="number" min="0" step="any" inputmode="decimal" placeholder="—" id="pr-${campo}-${i}" value="${p[campo] ?? ""}" aria-label="${campo} ${escAttr(p.nombre)}">`;
+      document.getElementById("precios-lista").innerHTML = PRECIOS.map((p, i) =>
+        `<div class="precio-grid"><strong>${escAttr(p.nombre)}</strong>${celda(p, i, "kilo")}${celda(p, i, "medio")}${celda(p, i, "persona")}</div>`).join("");
+      document.getElementById("modalPrecios").style.display = "flex";
+    }
+
+    async function guardarPrecios() {
+      const leer = id => { const v = parseFloat(document.getElementById(id).value); return v > 0 ? v : null; };
+      const nuevos = PRECIOS.map((p, i) => ({ nombre: p.nombre, kilo: leer(`pr-kilo-${i}`), medio: leer(`pr-medio-${i}`), persona: leer(`pr-persona-${i}`) }));
+      try {
+        const res = await fetch("/configuracion/precios", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+          body: JSON.stringify({ valor: nuevos })
+        });
+        if (!res.ok) throw new Error((await res.json()).error);
+        aplicarPrecios(nuevos);
+        document.getElementById("modalPrecios").style.display = "none";
+      } catch (e) { alert("No se pudieron guardar los precios. " + (e.message || "")); }
+    }
+
+    // Al tocar un campo numérico se selecciona todo: se escribe encima sin tener que borrar
+    document.addEventListener("focusin", e => { if (e.target.matches('input[type="number"]')) e.target.select(); });
 
     // ---------- Funciones comunes ----------
     function setTab(t) {
@@ -1148,6 +1394,7 @@
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + t).classList.add("active");
       event.target.classList.add("active");
+      updateMobileSummary();
     }
 
     function zonaInfo(km) {
@@ -1202,14 +1449,14 @@
       const vdActive = document.getElementById('panel-ventadirecta').classList.contains('active');
 
       if (kiloActive) {
-        total = document.getElementById('k-qtotal').textContent;
+        total = dinero(totalFinal('k'));
         lineasHtml = document.getElementById('k-qlineas').innerHTML;
       } else if (eventoActive) {
-        total = document.getElementById('e-qtotal').textContent;
+        total = dinero(totalFinal('e'));
         lineasHtml = document.getElementById('e-qlineas').innerHTML;
       } else if (vdActive) {
-        total = "$" + (parseFloat(document.getElementById('vd-total').value) || 0).toLocaleString();
-        lineasHtml = "Venta directa en mostrador";
+        total = dinero(totalFinal('vd'));
+        lineasHtml = lineasPaellaHtml('vd') || "Venta directa en mostrador";
       }
 
       mTotal.textContent = total;
@@ -1245,6 +1492,9 @@
     function kInit() {
       const fechaInput = document.getElementById("k-fecha");
       if (fechaInput) fechaInput.value = new Date().toISOString().split('T')[0];
+      paellas.k = nuevasPaellas();
+      totales.k.manual = null;
+      renderPaellas("k");
       kCambiarFecha();
       kSetEntrega("pickup");
     }
@@ -1261,8 +1511,6 @@
       kEsFinde = diaSemana === 0 || diaSemana === 6;
       document.getElementById("k-closed").style.display = esMar ? "block" : "none";
       document.getElementById("k-finde-badge").style.display = kEsFinde ? "inline" : "none";
-      kItems = (kEsFinde ? K_ITEMS_FINDE : K_ITEMS_SEMANA).map(i => ({ ...i }));
-      kRenderItems();
       kCalc();
     }
 
@@ -1274,34 +1522,13 @@
       kCalc();
     }
 
-    function kRenderItems() {
-      const c = document.getElementById("k-items");
-      c.innerHTML = kItems.map((it, i) => `
-    <div class="item-row">
-      <div><div style="font-size:14px;">${it.nombre}</div><div style="font-size:12px;color:var(--text2);">$${it.precio}</div></div>
-      <div class="qty-ctrl">
-        <button class="qty-btn" onclick="kQty(${i},-1)">−</button>
-        <span class="qty-num" id="kq-${i}">${it.cantidad}</span>
-        <button class="qty-btn" onclick="kQty(${i},1)">+</button>
-      </div>
-      <div class="sub-price" id="ks-${i}">$0</div>
-    </div>`).join("");
-    }
-
-    function kQty(i, d) {
-      kItems[i].cantidad = Math.max(0, kItems[i].cantidad + d);
-      document.getElementById("kq-" + i).textContent = kItems[i].cantidad;
-      document.getElementById("ks-" + i).textContent = "$" + (kItems[i].cantidad * kItems[i].precio).toLocaleString("es-MX");
-      kCalc();
-    }
-
     function kAddExtra() { kExtras.push({ nombre: "", precio: 0, cantidad: 1 }); kRenderExtras(); }
     function kRenderExtras() {
       const c = document.getElementById("k-extras");
       c.innerHTML = kExtras.map((ex, i) => `
     <div class="extras-row">
-      <input type="text" value="${ex.nombre}" placeholder="Ej. Salsa extra" oninput="kExtras[${i}].nombre=this.value;kCalc()">
-      <input type="number" value="${ex.precio}" min="0" oninput="kExtras[${i}].precio=+this.value;kCalc()">
+      <input type="text" value="${escAttr(ex.nombre)}" placeholder="Ej. Salsa extra" oninput="kExtras[${i}].nombre=this.value;kCalc()">
+      <input type="number" value="${ex.precio || ''}" placeholder="$" min="0" step="any" oninput="kExtras[${i}].precio=+this.value;kCalc()">
       <input type="number" value="${ex.cantidad}" min="1" oninput="kExtras[${i}].cantidad=+this.value;kCalc()">
       <button class="remove-btn" onclick="kExtras.splice(${i},1);kRenderExtras();kCalc()">✕</button>
     </div>`).join("");
@@ -1313,8 +1540,9 @@
       const hora = document.getElementById("k-hora").value;
       const fechaDisplay = fechaVal ? fmtFecha(fechaVal) : "";
       document.getElementById("k-resumen-header").textContent = [fechaDisplay, fmtHora(hora)].filter(Boolean).join(" · ");
-      let totalKilos = 0, totalPaella = 0, lineas = "";
-      kItems.forEach(it => { const sub = it.cantidad * it.precio; totalKilos += it.cantidad * it.kilos; totalPaella += sub; if (it.cantidad > 0) lineas += `<div class="qline"><span>${it.nombre} × ${it.cantidad}</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
+      const totalKilos = kilosDe("k");
+      const totalPaella = paellas.k.reduce((s, it) => s + lineaPaella(it).subtotal, 0);
+      let lineas = lineasPaellaHtml("k");
       let totalExtras = 0;
       kExtras.forEach(ex => { const sub = ex.precio * ex.cantidad; totalExtras += sub; if (ex.nombre && ex.cantidad > 0) lineas += `<div class="qline"><span>${ex.nombre} × ${ex.cantidad}</span><span>$${sub.toLocaleString("es-MX")}</span></div>`; });
       let traslado = 0;
@@ -1334,16 +1562,15 @@
       const total = totalPaella + totalExtras + traslado;
       const kilosEnteros = Math.floor(totalKilos);
       const bolillos = kEsFinde ? kilosEnteros * 2 : 0;
-      document.getElementById("k-m-kilos").textContent = totalKilos % 1 === 0 ? totalKilos : totalKilos.toFixed(1);
+      document.getElementById("k-m-kilos").textContent = totalKilos;
       document.getElementById("k-m-bolillos").textContent = kEsFinde ? (bolillos || "0") : "—";
-      document.getElementById("k-m-total").textContent = "$" + Math.round(total).toLocaleString("es-MX");
       document.getElementById("k-qlineas").innerHTML = lineas || '<div class="qline"><span style="color:var(--text2)">Sin productos</span></div>';
-      document.getElementById("k-qtotal").textContent = "$" + Math.round(total).toLocaleString("es-MX");
+      ponerTotal("k", total);
 
       // Validar botones
       const kCliente = document.getElementById("k-cliente").value.trim();
       const kTel = document.getElementById("k-telefono").value.trim();
-      const kilosSelec = kItems.reduce((acc, curr) => acc + curr.cantidad, 0);
+      const kilosSelec = kilosDe("k");
 
       // Sincronizar barra móvil
       updateMobileSummary();
@@ -1355,37 +1582,6 @@
         if (document.getElementById("k-btn-enviar")) document.getElementById("k-btn-enviar").classList.add("btn-disabled");
         if (document.getElementById("k-btn-guardar")) document.getElementById("k-btn-guardar").classList.add("btn-disabled");
       }
-    }
-
-    function kCopiar() {
-      const fechaVal = document.getElementById("k-fecha").value;
-      // Verificar si es martes
-      if (fechaVal) {
-        const [y, m, d] = fechaVal.split('-').map(Number);
-        if (new Date(y, m - 1, d).getDay() === 2) { alert("No laboramos los martes."); return; }
-      }
-      const cliente = document.getElementById("k-cliente").value || "Cliente";
-      const hora = document.getElementById("k-hora").value;
-      const fechaDisplay = fechaVal ? fmtFecha(fechaVal) : "";
-      let totalPaella = 0, totalKilos = 0, totalExtras = 0, lineas = "";
-      kItems.forEach(it => { if (it.cantidad > 0) { const sub = it.cantidad * it.precio; totalPaella += sub; totalKilos += it.cantidad * it.kilos; lineas += `  • ${it.nombre} × ${it.cantidad} = $${sub.toLocaleString("es-MX")}\n`; } });
-      kExtras.forEach(ex => { if (ex.nombre && ex.cantidad > 0) { const sub = ex.precio * ex.cantidad; totalExtras += sub; lineas += `  • ${ex.nombre} × ${ex.cantidad} = $${sub.toLocaleString("es-MX")}\n`; } });
-      const kilosEnteros = Math.floor(totalKilos);
-      const bolillos = kEsFinde ? kilosEnteros * 2 : 0;
-      const bolillosStr = kEsFinde && bolillos > 0 ? `  + ${bolillos} bolillos incluidos\n` : "";
-      let traslado = 0, trasladoStr = "";
-      if (kEntrega === "domicilio") {
-        const dist = parseFloat(document.getElementById("k-dist").value) || 0;
-        const km = parseFloat(document.getElementById("k-km").value) || 10;
-        const fijo = parseFloat(document.getElementById("k-fijo").value) || 30;
-        const dir = document.getElementById("k-direccion").value;
-        traslado = dist > 0 ? dist * km + fijo : 0;
-        trasladoStr = `\n*Entrega a domicilio*${dir ? ": " + dir : ""}\nTraslado (${dist} km): $${Math.round(traslado).toLocaleString("es-MX")}\n`;
-      } else { trasladoStr = "\n*Pick up en local*\n"; }
-      const notas = document.getElementById("k-notas").value;
-      const total = totalPaella + totalExtras + traslado;
-      const txt = `*Pedido Paella — Para llevar*\n👤 ${cliente}\n📅 ${fechaDisplay}${hora ? " a las " + fmtHora(hora) : ""}\n\n*Productos:*\n${lineas}${bolillosStr}${trasladoStr}${notas ? "\n*Notas:* " + notas + "\n" : ""}\n*Total: $${Math.round(total).toLocaleString("es-MX")}*`;
-      navigator.clipboard.writeText(txt).then(() => { const btn = document.querySelectorAll("#panel-kilo .copy-btn")[0]; btn.textContent = "Copiado!"; setTimeout(() => btn.textContent = "Copiar texto", 2000); });
     }
 
     // ---------- EVENTO ----------
@@ -1401,9 +1597,9 @@
       const c = document.getElementById("e-platillos");
       c.innerHTML = eItems.map((p, i) => `
     <div class="platillo-row">
-      <input type="text" value="${p.nombre}" oninput="eItems[${i}].nombre=this.value;eCalc()">
+      <input type="text" value="${escAttr(p.nombre)}" oninput="eItems[${i}].nombre=this.value;eCalc()">
       <input type="number" value="${p.precio}" min="0" oninput="eItems[${i}].precio=+this.value;eCalc()">
-      <input type="number" value="${p.personas}" min="0" oninput="eItems[${i}].personas=+this.value;eCalc()">
+      <input type="number" value="${p.personas || ''}" placeholder="0" min="0" oninput="eItems[${i}].personas=+this.value;eCalc()">
       <button class="remove-btn" onclick="eItems.splice(${i},1);eRenderPlatillos();eCalc()">✕</button>
     </div>`).join("");
     }
@@ -1413,8 +1609,8 @@
       const c = document.getElementById("e-extras");
       c.innerHTML = eExtras.map((ex, i) => `
     <div class="extras-row">
-      <input type="text" value="${ex.nombre}" placeholder="Ej. Bebidas, mesero..." oninput="eExtras[${i}].nombre=this.value;eCalc()">
-      <input type="number" value="${ex.precio}" min="0" oninput="eExtras[${i}].precio=+this.value;eCalc()">
+      <input type="text" value="${escAttr(ex.nombre)}" placeholder="Ej. Bebidas, mesero..." oninput="eExtras[${i}].nombre=this.value;eCalc()">
+      <input type="number" value="${ex.precio || ''}" placeholder="$" min="0" step="any" oninput="eExtras[${i}].precio=+this.value;eCalc()">
       <input type="number" value="${ex.cantidad}" min="1" oninput="eExtras[${i}].cantidad=+this.value;eCalc()">
       <button class="remove-btn" onclick="eExtras.splice(${i},1);eRenderExtras();eCalc()">✕</button>
     </div>`).join("");
@@ -1445,9 +1641,8 @@
       document.getElementById("e-min-warn").style.display = totalPersonas > 0 && totalPersonas < 7 ? "block" : "none";
       document.getElementById("e-m-personas").textContent = totalPersonas;
       document.getElementById("e-m-platos").textContent = "$" + totalPlatillos.toLocaleString("es-MX");
-      document.getElementById("e-m-total").textContent = "$" + Math.round(total).toLocaleString("es-MX");
       document.getElementById("e-qlineas").innerHTML = lineas || '<div class="qline"><span style="color:var(--text2)">Sin platillos</span></div>';
-      document.getElementById("e-qtotal").textContent = "$" + Math.round(total).toLocaleString("es-MX");
+      ponerTotal("e", total);
 
       // Sincronizar barra móvil
       updateMobileSummary();
@@ -1464,28 +1659,6 @@
         if (document.getElementById("e-btn-guardar")) document.getElementById("e-btn-guardar").classList.add("btn-disabled");
       }
     }
-    function eCopiar() {
-      const cliente = document.getElementById("e-cliente").value || "Cliente";
-      const fecha = document.getElementById("e-fecha").value;
-      const hora = document.getElementById("e-hora").value;
-      let totalPlatillos = 0, totalExtras = 0, totalPersonas = 0, lineas = "";
-      eItems.forEach(p => { if (p.personas > 0) { const sub = p.personas * p.precio; totalPlatillos += sub; totalPersonas += p.personas; lineas += `  • ${p.nombre}: ${p.personas} pers × $${p.precio} = $${sub.toLocaleString("es-MX")}\n`; } });
-      eExtras.forEach(ex => { if (ex.nombre && ex.cantidad > 0) { const sub = ex.precio * ex.cantidad; totalExtras += sub; lineas += `  • ${ex.nombre} × ${ex.cantidad} = $${sub.toLocaleString("es-MX")}\n`; } });
-      let traslado = 0, trasladoStr = "";
-      if (eEntrega === "domicilio") {
-        const dist = parseFloat(document.getElementById("e-dist").value) || 0;
-        const km = parseFloat(document.getElementById("e-km").value) || 10;
-        const fijo = parseFloat(document.getElementById("e-fijo").value) || 30;
-        const dir = document.getElementById("e-direccion").value;
-        traslado = dist > 0 ? dist * km + fijo : 0;
-        trasladoStr = `\n*Entrega a domicilio*${dir ? ": " + dir : ""}\nTraslado (${dist} km): $${Math.round(traslado).toLocaleString("es-MX")}\n`;
-      } else { trasladoStr = "\n*Pick up en local*\n"; }
-      const notas = document.getElementById("e-notas").value;
-      const total = totalPlatillos + totalExtras + traslado;
-      const txt = `*Pedido— Servicio a Eventos*\n👤 ${cliente}${fecha ? "\n📅 " + fmtFecha(fecha) : ""}${hora ? " · " + fmtHora(hora) : ""}\n\n*Platillos:*\n${lineas}${trasladoStr}${notas ? "\n*Notas:* " + notas + "\n" : ""}\n*Total: $${Math.round(total).toLocaleString("es-MX")}*\n\n_Servicio en paellera · Mínimo 7 personas_`;
-      navigator.clipboard.writeText(txt).then(() => { const btn = document.querySelectorAll("#panel-evento .copy-btn")[0]; btn.textContent = "Copiado!"; setTimeout(() => btn.textContent = "Copiar texto", 2000); });
-    }
-
     // ---------- RECOLECTAR DATOS DEL PEDIDO ----------
     function recolectarDatosPedido(tipo) {
       const folioUnico = new Date().getTime().toString().slice(-6);
@@ -1493,7 +1666,7 @@
       if (tipo === 'k') {
         const checkC = document.getElementById("k-cliente").value.trim();
         const checkT = document.getElementById("k-telefono").value.trim();
-        const checkK = kItems.reduce((acc, curr) => acc + curr.cantidad, 0);
+        const checkK = kilosDe("k");
         if (!checkC || checkT.length < 7 || checkK === 0) {
           alert("Favor de llenar el pedido correctamente (Nombre, Teléfono válido y al menos 1 producto).");
           return null;
@@ -1506,7 +1679,7 @@
         data.fecha = document.getElementById("k-fecha").value;
         data.hora = document.getElementById("k-hora").value;
         data.entrega = kEntrega;
-        data.items = kItems.filter(i => i.cantidad > 0).map(i => ({ ...i }));
+        data.items = itemsPaella("k");
         data.extras = kExtras.map(e => ({ ...e }));
         data.notas = document.getElementById("k-notas").value;
 
@@ -1520,7 +1693,7 @@
           data.costoFijo = isNaN(fijoK) ? 30 : fijoK;
           data.costoEnvio = data.costoFijo + (data.distancia * data.costoKm);
         }
-        data.total = parseFloat(document.getElementById("k-qtotal").textContent.replace('$', '').replace(/\./g, '').replace(',', ''));
+        data.total = totalFinal("k");
         const kAnticipo = parseFloat(document.getElementById('k-anticipo').value) || 0;
         if (kAnticipo > 0 && !anticipoMetodo['k']) { alert('Selecciona el método de pago del anticipo.'); return null; }
         data.anticipo = kAnticipo;
@@ -1556,7 +1729,7 @@
           data.costoFijo = isNaN(fijoE) ? 30 : fijoE;
           data.costoEnvio = data.costoFijo + (data.distancia * data.costoKm);
         }
-        data.total = parseFloat(document.getElementById("e-qtotal").textContent.replace('$', '').replace(/\./g, '').replace(',', ''));
+        data.total = totalFinal("e");
         const eAnticipo = parseFloat(document.getElementById('e-anticipo').value) || 0;
         if (eAnticipo > 0 && !anticipoMetodo['e']) { alert('Selecciona el método de pago del anticipo.'); return null; }
         data.anticipo = eAnticipo;
@@ -1570,15 +1743,14 @@
 
     function actualizarAnticipo(tipo) {
       const monto = parseFloat(document.getElementById(`${tipo}-anticipo`).value) || 0;
-      const totalEl = document.getElementById(`${tipo}-qtotal`);
-      const total = parseFloat((totalEl?.textContent || '0').replace(/[^0-9.]/g, '')) || 0;
+      const total = totalFinal(tipo);
       const metodoDiv = document.getElementById(`${tipo}-metodo-anticipo`);
       const saldoDiv = document.getElementById(`${tipo}-saldo-info`);
       if (monto > 0) {
         metodoDiv.style.display = 'block';
         const saldo = total - monto;
         saldoDiv.style.display = 'block';
-        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${Math.round(saldo).toLocaleString('es-MX')}` : '✅ Pedido liquidado con el anticipo';
+        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: ${dinero(saldo)}` : '✅ Pedido liquidado con el anticipo';
         saldoDiv.style.color = saldo > 0 ? '#dc2626' : '#16a34a';
       } else {
         metodoDiv.style.display = 'none';
@@ -1616,7 +1788,8 @@
         document.getElementById("e-notas").value = '';
         document.getElementById("e-direccion").value = '';
         eExtras = [];
-        eItems = E_MENU.map(i => ({ ...i }));
+        eItems = nuevoMenuEvento();
+        totales.e.manual = null;
         eInit();
       }
       // Limpiar anticipo
@@ -1743,7 +1916,7 @@
           cantidad: item.cantidad,
           kilos: item.kilos || 0,
           precio_unitario: item.precio,
-          subtotal: item.cantidad * item.precio
+          subtotal: redondear(item.cantidad * item.precio)
         }));
       } else {
         // Para eventos: cada platillo con número de personas
@@ -1801,24 +1974,32 @@
       const container = document.getElementById(`${tipo}-saved-container`);
       if (!container) return;
       let saved = JSON.parse(localStorage.getItem("Pedidos") || "[]");
-      saved = saved.filter(c => c.tipo === tipo);
+      // Conservar la posición original: cargar/eliminar la usan sobre la lista completa
+      saved = saved.map((c, idx) => ({ ...c, idx })).filter(c => c.tipo === tipo);
       if (saved.length === 0) {
         container.innerHTML = "<div class='saved-list'>No hay Pedidos guardadas.</div>";
         return;
       }
       let html = `<div class='saved-list'>`;
-      saved.forEach((c, idx) => {
+      saved.forEach(c => {
         const fechaCorta = new Date(c.fecha).toLocaleString();
         html += `<div class='saved-item'>
-      <span><strong>${c.cliente || "Sin nombre"}</strong> - $${Math.round(c.total).toLocaleString()} (${fechaCorta})</span>
+      <span><strong>${escAttr(c.cliente || "Sin nombre")}</strong> - ${dinero(c.total)} (${fechaCorta})</span>
       <div>
-        <button class="add-btn" style="padding:2px 6px; font-size:11px;" onclick="cargarPedido(${idx})">Cargar</button>
-        <button class="remove-btn" onclick="eliminarPedido(${idx}, '${tipo}')">✕</button>
+        <button class="add-btn" style="padding:2px 6px; font-size:11px;" onclick="cargarPedido(${c.idx})">Cargar</button>
+        <button class="remove-btn" onclick="eliminarPedido(${c.idx}, '${tipo}')">✕</button>
       </div>
     </div>`;
       });
       html += `</div>`;
       container.innerHTML = html;
+    }
+
+    // Respeta el total con el que se guardó el borrador, aunque hayan cambiado los precios
+    function restaurarTotal(t, total) {
+      totales[t].manual = total >= 0 && total !== totales[t].calc ? total : null;
+      salirTotal(t);
+      mostrarAvisoTotal(t);
     }
 
     function cargarPedido(idx) {
@@ -1845,14 +2026,19 @@
           document.getElementById("k-fijo").value = data.costoFijo || 30;
         }
         // cargar items
-        for (let i = 0; i < kItems.length && i < data.items.length; i++) {
-          kItems[i].cantidad = data.items[i].cantidad || 0;
-        }
-        kRenderItems();
-        kExtras = data.extras.map(e => ({ ...e }));
+        kExtras = (data.extras || []).map(e => ({ ...e }));
+        paellas.k = nuevasPaellas();
+        data.items.filter(it => it.cantidad > 0).forEach(it => {
+          const paella = paellas.k.find(p => it.nombre.startsWith(p.nombre + " — "));
+          if (!paella) { kExtras.push({ nombre: it.nombre, precio: it.precio, cantidad: it.cantidad }); return; }
+          paella.kg = redondear(paella.kg + it.cantidad * (it.kilos || 1));
+          if (it.kilos === 1 && it.precio !== paella.precio) { paella.precio = it.precio; paella.precioEditado = true; }
+        });
+        renderPaellas("k");
         kRenderExtras();
         document.getElementById("k-notas").value = data.notas || "";
         kCalc();
+        restaurarTotal("k", data.total);
       } else {
         document.getElementById("e-cliente").value = data.cliente || "";
         if (data.telefono && data.telefono.includes(' ')) {
@@ -1877,6 +2063,7 @@
         eRenderExtras();
         document.getElementById("e-notas").value = data.notas || "";
         eCalc();
+        restaurarTotal("e", data.total);
       }
       alert("Pedido cargado.");
     }
@@ -1886,72 +2073,36 @@
     }
 
     // ---------- LÓGICA VENTA DIRECTA ----------
-    let productosVentaDirecta = [];
-
-    function agregarProductoVentaDirecta() {
-      let container = document.getElementById('vd-productos-container');
-      let idx = productosVentaDirecta.length;
-      let div = document.createElement('div');
-      div.className = 'item-row';
-      div.id = `prod-${idx}`;
-      div.style.background = 'var(--bg-main)';
-      div.style.padding = '10px';
-      div.style.borderRadius = 'var(--radius-sm)';
-      div.style.border = '1px solid var(--border-light)';
-
-      div.innerHTML = `
-      <select id="prod-nombre-${idx}" style="flex:1; padding:8px; border-radius:6px; border:1px solid var(--border-light);" onchange="actualizarPreciosProductos()">
-        <option value="Paella mar y tierra - kilo">Paella mar y tierra - kilo ($350)</option>
-        <option value="Paella mar y tierra - medio kilo">Paella mar y tierra - medio kilo ($180)</option>
-        <option value="Paella negra - kilo">Paella negra - kilo ($350)</option>
-        <option value="Paella negra - medio kilo">Paella negra - medio kilo ($180)</option>
-        <option value="Paella de carnes - kilo">Paella de carnes - kilo ($310)</option>
-        <option value="Paella de carnes - medio kilo">Paella de carnes - medio kilo ($160)</option>
-      </select>
-      <input type="number" id="prod-cant-${idx}" placeholder="Cant." value="1" min="1" style="width:70px; padding:8px; border-radius:6px; border:1px solid var(--border-light);" oninput="actualizarPreciosProductos()">
-      <button class="remove-btn" onclick="eliminarProductoVentaDirecta(${idx})">✕</button>
-      `;
-      container.appendChild(div);
-      productosVentaDirecta.push({ idx, nombre: '', cantidad: 1, precio: 0 });
-      actualizarPreciosProductos();
+    function vdAddExtra() { vdExtras.push({ nombre: "", precio: 0, cantidad: 1 }); vdRenderExtras(); vdCalc(); }
+    function vdRenderExtras() {
+      document.getElementById("vd-extras").innerHTML = vdExtras.map((ex, i) => `
+    <div class="extras-row">
+      <input type="text" value="${escAttr(ex.nombre)}" placeholder="Producto" aria-label="Producto" oninput="vdExtras[${i}].nombre=this.value">
+      <input type="number" value="${ex.precio || ''}" placeholder="$" aria-label="Precio" min="0" step="any" inputmode="decimal" oninput="vdExtras[${i}].precio=+this.value;vdCalc()">
+      <input type="number" value="${ex.cantidad}" placeholder="Cant." aria-label="Cantidad" min="0" step="any" inputmode="decimal" oninput="vdExtras[${i}].cantidad=+this.value;vdCalc()">
+      <button class="remove-btn" aria-label="Quitar producto" onclick="vdExtras.splice(${i},1);vdRenderExtras();vdCalc()">✕</button>
+    </div>`).join("");
     }
 
-    function eliminarProductoVentaDirecta(idx) {
-      let div = document.getElementById(`prod-${idx}`);
-      if (div) div.remove();
-      productosVentaDirecta = productosVentaDirecta.filter(p => p.idx !== idx);
-      actualizarPreciosProductos();
+    function vdItems() {
+      return itemsPaella("vd").concat(vdExtras.filter(ex => ex.cantidad > 0 && (ex.nombre.trim() || ex.precio > 0))
+        .map(ex => ({ nombre: ex.nombre.trim() || "Otro producto", cantidad: ex.cantidad, precio: ex.precio })));
     }
+    function vdCalc() { ponerTotal("vd", vdItems().reduce((s, it) => s + redondear(it.cantidad * it.precio), 0)); }
 
-    function actualizarPreciosProductos() {
-      let nuevos = [];
-      for (let i = 0; i < productosVentaDirecta.length; i++) {
-        let select = document.getElementById(`prod-nombre-${productosVentaDirecta[i].idx}`);
-        let cantidad = document.getElementById(`prod-cant-${productosVentaDirecta[i].idx}`);
-        if (select && cantidad) {
-          let nombre = select.value;
-          let precio = 0;
-          if (nombre.includes('kilo') && !nombre.includes('medio')) {
-            if (nombre.includes('de carnes')) precio = 310;
-            else precio = 350;
-          } else if (nombre.includes('medio kilo')) {
-            if (nombre.includes('de carnes')) precio = 160;
-            else precio = 180;
-          }
-          nuevos.push({ idx: productosVentaDirecta[i].idx, nombre, cantidad: parseInt(cantidad.value) || 1, precio });
-        }
-      }
-      productosVentaDirecta = nuevos;
-      let total = productosVentaDirecta.reduce((sum, p) => sum + (p.precio * p.cantidad), 0);
-      document.getElementById('vd-total').value = total;
+    function vdInit() {
+      paellas.vd = nuevasPaellas();
+      vdExtras = [];
+      totales.vd.manual = null;
+      renderPaellas("vd");
+      vdRenderExtras();
+      vdCalc();
     }
 
     // Abre el modal de método de pago para venta directa (valida primero)
     function abrirModalPagoVD() {
-      let total = parseFloat(document.getElementById('vd-total').value);
-      if (isNaN(total) || total <= 0) { alert("El total debe ser mayor a 0."); return; }
-      let itemsDetalle = productosVentaDirecta;
-      if (itemsDetalle.length === 0) { alert('Agrega al menos un producto.'); return; }
+      if (vdItems().length === 0) { alert('Agrega al menos un producto.'); return; }
+      if (totalFinal('vd') <= 0) { alert("El total debe ser mayor a 0."); return; }
       // Mostrar modal de pago
       document.getElementById('modalPagoVD').style.display = 'flex';
     }
@@ -1962,15 +2113,15 @@
       let telefono = document.getElementById('vd-telefono').value.trim() || '';
       let fechaInput = document.getElementById('vd-fecha').value;
       let fecha = fechaInput ? fechaInput : new Date().toISOString().split('T')[0];
-      let total = parseFloat(document.getElementById('vd-total').value);
+      let total = totalFinal('vd');
       if (isNaN(total) || total <= 0) { alert("El total debe ser mayor a 0."); return; }
 
       let notas = document.getElementById('vd-notas').value;
-      let itemsDetalle = productosVentaDirecta.map(p => ({
+      let itemsDetalle = vdItems().map(p => ({
         nombre: p.nombre,
         cantidad: p.cantidad,
         precio_unitario: p.precio,
-        subtotal: p.precio * p.cantidad
+        subtotal: redondear(p.precio * p.cantidad)
       }));
 
       if (itemsDetalle.length === 0) { alert('Agrega al menos un producto.'); return; }
@@ -2002,11 +2153,8 @@
         // Limpiar el formulario
         document.getElementById('vd-cliente').value = '';
         document.getElementById('vd-telefono').value = '';
-        document.getElementById('vd-total').value = '';
         document.getElementById('vd-notas').value = '';
-        document.getElementById('vd-productos-container').innerHTML = '';
-        productosVentaDirecta = [];
-        agregarProductoVentaDirecta();
+        vdInit();
 
         // Recargar la nueva vista de historial
         await cargarHistorialVentaDirecta();
@@ -2060,7 +2208,7 @@
                <div style="font-weight:bold; color:var(--text-main);">${v.nombre}</div>
                <div style="font-size:0.8rem;">${hora} - ${v.itemsDetalle.length} prod(s).</div>
              </div>
-             <div style="font-weight:bold; color:#22c55e;">+$${Math.round(v.total).toLocaleString()}</div>
+             <div style="font-weight:bold; color:#22c55e;">+${dinero(v.total)}</div>
            </div>`;
         });
         html += '</div>';
@@ -2074,7 +2222,7 @@
     // Inicializar todo
     kInit(); eInit();
     document.getElementById('vd-fecha').value = new Date().toISOString().split('T')[0];
-    agregarProductoVentaDirecta(); // Para que aparezca uno por defecto
+    vdInit();
     cargarHistorialVentaDirecta(); // Cargar historial al cargar la vista
 
 
@@ -2085,125 +2233,9 @@
       guardarPedidosGuardados(tipo);
     }
 
-    // ---------- PDF ----------
-    function exportarPDF(tipo) {
-      let data = { tipo, fecha: new Date().toISOString() };
-      let itemsDetalle = [];
-      if (tipo === 'k') {
-        const checkK = kItems.reduce((acc, curr) => acc + curr.cantidad, 0);
-        if (checkK === 0) { alert("Debes agregar al menos 1 producto para generar el PDF."); return; }
-        data.nombre = document.getElementById("k-cliente").value || "Cliente";
-        data.entrega = kEntrega;
-        data.extras = kExtras;
-        data.notas = document.getElementById("k-notas").value;
-        if (kEntrega === 'domicilio') {
-          data.distancia = parseFloat(document.getElementById("k-dist").value) || 0;
-          data.costoKm = parseFloat(document.getElementById("k-km").value) || 10;
-          data.costoFijo = parseFloat(document.getElementById("k-fijo").value) || 30;
-        }
-        data.total = parseFloat(document.getElementById("k-qtotal").textContent.replace('$', '').replace(/,/g, ''));
-        itemsDetalle = kItems;
-      } else {
-        const checkP = eItems.reduce((acc, curr) => acc + curr.personas, 0);
-        if (checkP === 0) { alert("Debes agregar al menos 1 producto para generar el PDF."); return; }
-        data.nombre = document.getElementById("e-cliente").value || "Cliente";
-        data.entrega = eEntrega;
-        data.extras = eExtras;
-        data.notas = document.getElementById("e-notas").value;
-        if (eEntrega === 'domicilio') {
-          data.distancia = parseFloat(document.getElementById("e-dist").value) || 0;
-          data.costoKm = parseFloat(document.getElementById("e-km").value) || 10;
-          data.costoFijo = parseFloat(document.getElementById("e-fijo").value) || 30;
-        }
-        data.total = parseFloat(document.getElementById("e-qtotal").textContent.replace('$', '').replace(/,/g, ''));
-        itemsDetalle = eItems;
-      }
-      let pedidoAImprimir = {
-        id: new Date().getTime().toString().slice(-6),
-        ...data,
-        tipoEntrega: data.entrega,
-        itemsDetalle: itemsDetalle,
-        tipo: tipo === 'k' ? 'kilo' : 'evento'
-      };
-      generarTicketPDF(pedidoAImprimir);
-    }
-
-    // ---------- CONFIRMAR PEDIDO Y WHATSAPP ----------
-    function confirmarPedido(tipo) {
-      let telefono, mensaje, cliente;
-      if (tipo === 'k') {
-        const codK = document.getElementById("k-pais").value;
-        const numK = document.getElementById("k-telefono").value;
-        telefono = numK ? (codK + numK) : "";
-        cliente = document.getElementById("k-cliente").value.trim();
-        const checkK = kItems.reduce((acc, curr) => acc + curr.cantidad, 0);
-        if (!cliente || numK.trim().length < 7 || checkK === 0) { alert("Favor de llenar el pedido correctamente (Nombre, Teléfono válido y al menos 1 producto)."); return; }
-        const fechaVal = document.getElementById("k-fecha").value;
-        if (fechaVal) {
-          const [y, m, d] = fechaVal.split('-').map(Number);
-          if (new Date(y, m - 1, d).getDay() === 2) { alert("No laboramos los martes."); return; }
-        }
-        const hora = document.getElementById("k-hora").value;
-        const fechaDisplay = fechaVal ? fmtFecha(fechaVal) : "";
-        let totalPaella = 0, totalKilos = 0, totalExtras = 0, lineas = "";
-        kItems.forEach(it => { if (it.cantidad > 0) { const sub = it.cantidad * it.precio; totalPaella += sub; totalKilos += it.cantidad * it.kilos; lineas += `  • ${it.nombre} × ${it.cantidad} = $${sub.toLocaleString("es-MX")}\n`; } });
-        kExtras.forEach(ex => { if (ex.nombre && ex.cantidad > 0) { const sub = ex.precio * ex.cantidad; totalExtras += sub; lineas += `  • ${ex.nombre} × ${ex.cantidad} = $${sub.toLocaleString("es-MX")}\n`; } });
-        const kilosEnteros = Math.floor(totalKilos);
-        const bolillos = kEsFinde ? kilosEnteros * 2 : 0;
-        const bolillosStr = kEsFinde && bolillos > 0 ? `  + ${bolillos} bolillos incluidos\n` : "";
-        let traslado = 0, trasladoStr = "";
-        if (kEntrega === "domicilio") {
-          const dist = parseFloat(document.getElementById("k-dist").value) || 0;
-          const km = parseFloat(document.getElementById("k-km").value) || 10;
-          const fijo = parseFloat(document.getElementById("k-fijo").value) || 30;
-          const dir = document.getElementById("k-direccion").value;
-          traslado = dist > 0 ? dist * km + fijo : 0;
-          trasladoStr = `\n*Entrega a domicilio*${dir ? ": " + dir : ""}\nTraslado (${dist} km): $${Math.round(traslado).toLocaleString("es-MX")}\n`;
-        } else { trasladoStr = "\n*Pick up en local*\n"; }
-        const notas = document.getElementById("k-notas").value;
-        const total = totalPaella + totalExtras + traslado;
-        mensaje = `*PEDIDO CONFIRMADO - PAELLA*\n👤 ${cliente}\n📅 ${fechaDisplay}${hora ? " a las " + fmtHora(hora) : ""}\n\n*Productos:*\n${lineas}${bolillosStr}${trasladoStr}${notas ? "\n*Notas:* " + notas + "\n" : ""}\n*Total a pagar: $${Math.round(total).toLocaleString("es-MX")}*\n\nGracias por tu preferencia.`;
-      } else {
-        const codE = document.getElementById("e-pais").value;
-        const numE = document.getElementById("e-telefono").value;
-        telefono = numE ? (codE + numE) : "";
-        cliente = document.getElementById("e-cliente").value.trim();
-        const checkP = eItems.reduce((acc, curr) => acc + curr.personas, 0);
-        if (!cliente || numE.trim().length < 7 || checkP === 0) { alert("Favor de llenar el pedido correctamente (Nombre, Teléfono válido y al menos 1 producto)."); return; }
-        const fecha = document.getElementById("e-fecha").value;
-        const hora = document.getElementById("e-hora").value;
-        let totalPlatillos = 0, totalExtras = 0, totalPersonas = 0, lineas = "";
-        eItems.forEach(p => { if (p.personas > 0) { const sub = p.personas * p.precio; totalPlatillos += sub; totalPersonas += p.personas; lineas += `  • ${p.nombre}: ${p.personas} pers × $${p.precio} = $${sub.toLocaleString("es-MX")}\n`; } });
-        eExtras.forEach(ex => { if (ex.nombre && ex.cantidad > 0) { const sub = ex.precio * ex.cantidad; totalExtras += sub; lineas += `  • ${ex.nombre} × ${ex.cantidad} = $${sub.toLocaleString("es-MX")}\n`; } });
-        let traslado = 0, trasladoStr = "";
-        if (eEntrega === "domicilio") {
-          const dist = parseFloat(document.getElementById("e-dist").value) || 0;
-          const km = parseFloat(document.getElementById("e-km").value) || 10;
-          const fijo = parseFloat(document.getElementById("e-fijo").value) || 30;
-          const dir = document.getElementById("e-direccion").value;
-          traslado = dist > 0 ? dist * km + fijo : 0;
-          trasladoStr = `\n*Entrega a domicilio*${dir ? ": " + dir : ""}\nTraslado (${dist} km): $${Math.round(traslado).toLocaleString("es-MX")}\n`;
-        } else { trasladoStr = "\n*Pick up en local*\n"; }
-        const notas = document.getElementById("e-notas").value;
-        const total = totalPlatillos + totalExtras + traslado;
-        mensaje = `*PedidoCONFIRMADA - EVENTO*\n👤 ${cliente}${fecha ? "\n📅 " + fmtFecha(fecha) : ""}${hora ? " · " + fmtHora(hora) : ""}\n\n*Platillos:*\n${lineas}${trasladoStr}${notas ? "\n*Notas:* " + notas + "\n" : ""}\n*Total: $${Math.round(total).toLocaleString("es-MX")}*\n\n_Servicio en paellera - Mínimo 7 personas_\n\n¡Confirmado! En breve nos comunicamos.`;
-      }
-      // Guardar como pedido confirmado (se puede almacenar en localStorage separado)
-      let confirmados = JSON.parse(localStorage.getItem("pedidos_confirmados") || "[]");
-      confirmados.push({ tipo, cliente, telefono, mensaje, fecha: new Date().toISOString(), total: 0 });
-      localStorage.setItem("pedidos_confirmados", JSON.stringify(confirmados));
-      // Abrir WhatsApp
-      const numero = telefono.replace(/\D/g, '');
-      const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
-      window.open(url, '_blank');
-      alert("Pedido confirmado. Se abrirá WhatsApp para enviar el mensaje al cliente.");
-    }
-
     // Inicialización
-    kRenderItems();
-    eRenderPlatillos();
-    kCalc();
-    eCalc();
+    if (userRole === 'admin') document.getElementById('btn-editar-precios').style.display = '';
+    cargarPrecios();
     guardarPedidosGuardados('k');
     guardarPedidosGuardados('e');
   </script>
@@ -2236,6 +2268,21 @@
     </div>
   </div>
 
+  <!-- Modal: Editar precios de lista (solo admin) -->
+  <div id="modalPrecios"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); justify-content:center; align-items:center; z-index:5500;">
+    <div style="background:white; border-radius:24px; padding:24px; max-width:560px; width:94%; max-height:90vh; overflow-y:auto;">
+      <h3 style="margin:0 0 4px;">✏️ Precios de los productos</h3>
+      <p style="color:#6b7280; margin-bottom:16px; font-size:0.9rem;">Quedan guardados para todos. Deja vacío lo que no vendas en esa presentación.</p>
+      <div class="precio-grid" style="font-weight:700; color:var(--text-muted);"><span>Producto</span><span>Kilo</span><span>½ kilo</span><span>Persona</span></div>
+      <div id="precios-lista"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('modalPrecios').style.display='none'">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="guardarPrecios()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Contenedor para la Barra de Acción Móvil y Bottom Sheet -->
   <div id="mobile-total-bar" class="mobile-only" onclick="toggleBottomSheet()">
     <div class="bar-header">
@@ -2263,4 +2310,4 @@
 
 </body>
 
-</html>                                                                                                                                                                                                                                                                           
+</html>

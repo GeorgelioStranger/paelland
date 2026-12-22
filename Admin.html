@@ -521,6 +521,27 @@
       overflow-y: auto;
     }
 
+    /* Editor de pedidos */
+    .edit-row {
+      display: grid;
+      grid-template-columns: 1fr 84px 92px 36px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .edit-row input { min-width: 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    .edit-row.edit-head { font-size: 11px; color: #64748b; font-weight: 700; margin-bottom: 4px; }
+    .edit-row .quitar { background: none; border: none; color: var(--brand-red); font-size: 1.2rem; cursor: pointer; height: 40px; }
+
+    @media (max-width: 600px) {
+      .edit-row { grid-template-columns: 1fr 1fr 36px; background: #f8fafc; padding: 10px; border-radius: 10px; }
+      .edit-row > :first-child { grid-column: 1 / -1; }
+      .edit-row.edit-head { display: none; }
+      #modalEditarPedido { z-index: 5500; }
+      #modalEditarPedido .modal-content { width: 94%; max-height: 92%; padding: 18px; }
+    }
+
     .close-modal {
       float: right;
       cursor: pointer;
@@ -1455,6 +1476,9 @@
       return fetch(url, options);
     }
 
+    // Al tocar un campo numérico se selecciona todo: se escribe encima sin tener que borrar
+    document.addEventListener('focusin', e => { if (e.target.matches('input[type="number"]')) e.target.select(); });
+
     // ===================== RESTO DEL CÓDIGO =====================
     let todosPedidos = [];
     let chartVentas = null, chartPedidos = null;
@@ -1745,9 +1769,9 @@
           }
           if (p.anticipo > 0) {
             const saldo = (p.total || 0) - p.anticipo;
-            pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:6px; background:#fef9c3; color:#92400e;">💰 Anticipo: $${Math.round(p.anticipo).toLocaleString()}</span>`;
+            pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:6px; background:#fef9c3; color:#92400e;">💰 Anticipo: $${dinero2(p.anticipo)}</span>`;
             if (saldo > 0) {
-              pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#fee2e2; color:#dc2626;">⚠️ Saldo: $${Math.round(saldo).toLocaleString()}</span>`;
+              pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#fee2e2; color:#dc2626;">⚠️ Saldo: $${dinero2(saldo)}</span>`;
             } else {
               pagoHtml += `<span style="display:inline-block; padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; margin-left:4px; background:#dcfce7; color:#166534;">✅ Pagado</span>`;
             }
@@ -1761,9 +1785,9 @@
           let div = document.createElement('div'); div.className = 'pedido';
           div.innerHTML = `<div><strong>${p.nombre || 'Sin nombre'}</strong> ${estadoHtml}${pagoHtml}</div>
           <div>📞 ${p.telefono || 'Sin teléfono'}</div>
-          <div>💰 $${Math.round(p.total || 0).toLocaleString()}</div>
+          <div>💰 $${dinero2(p.total)}</div>
           <div>🍽 Tipo: ${p.tipo === 'kilo' ? 'Kilo' : p.tipo === 'evento' ? 'Evento' : 'Venta directa'}</div>
-          ${p.tipo === 'kilo' ? `<div>⚖️ Kilos: ${totalKilos !== null ? totalKilos.toFixed(1) : (p.kilos || 'N/A')}</div>` : p.tipo === 'evento' ? `<div>👥 Personas: ${totalPersonas !== null ? totalPersonas : (p.personas || 'N/A')}</div>` : ''}
+          ${p.tipo === 'kilo' ? `<div>⚖️ Kilos: ${totalKilos !== null ? +totalKilos.toFixed(2) : (p.kilos || 'N/A')}</div>` : p.tipo === 'evento' ? `<div>👥 Personas: ${totalPersonas !== null ? totalPersonas : (p.personas || 'N/A')}</div>` : ''}
           <div>🚚 ${p.tipoEntrega === 'domicilio' ? 'A domicilio' : 'Pick up'} ${p.direccion ? `- ${p.direccion}` : ''}</div>
           <div>⏰ ${p.horaEntrega || 'N/A'}</div>
           ${p.atendidoPor ? `<div style="font-size:0.82rem; color:#6b7280;">👤 Atendido por: <strong>${escapeHtml(p.atendidoPor)}</strong></div>` : ''}
@@ -1914,6 +1938,8 @@
       document.getElementById('modalDetalle').style.display = 'flex';
     }
 
+    // Montos con centavos solo cuando los hay (ej. 4.25 kg × 350 = 1,487.5)
+    function dinero2(n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('es-MX', { maximumFractionDigits: 2 }); }
     function cerrarModal() { document.getElementById('modalDetalle').style.display = 'none'; }
     function cerrarModalHistorial() { document.getElementById('modalHistorialCliente').style.display = 'none'; }
     function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]); }
@@ -1956,11 +1982,12 @@
           html += `<div class="pedido">
           <div><strong>${v.nombre || 'Cliente anónimo'}</strong> <span class="badge entregado">Entregado</span>${pagoHtml}</div>
           <div>📞 ${v.telefono || 'Sin teléfono'}</div>
-          <div>💰 $${Math.round(v.total || 0).toLocaleString()}</div>
+          <div>💰 $${dinero2(v.total)}</div>
           <div>🚀 ${v.notas || 'Sin notas'}</div>
           <div>🛒 ${items || 'Sin productos'}</div>
           <div>
              <button class="btn-proceso" style="background:#4b5563;" onclick="imprimirTicketPorId(${v.id})">🖨️ Ticket</button>
+             <button class="btn-editar" style="background:#8b5cf6;" onclick="abrirEditorPedido('${v._id || v.id}')">✏️ Editar</button>
              <button class="btn-eliminar" onclick="eliminarPedido(${v.id})">🗑 Eliminar</button>
           </div>
         </div>`;
@@ -1981,8 +2008,8 @@
         const anticipo = pedido?.anticipo || 0;
         const total = pedido?.total || 0;
         if (anticipo > 0 && anticipo >= total) {
-          _ejecutarCambioStatus(id, 'Entregado', pedido.metodoPagoAnticipo || null);
-          _pendingEntregadoId = null;
+          // No hay nada que cobrar, pero en eventos sí hay que preguntar por las paelleras
+          confirmarEntregado(pedido.metodoPagoAnticipo || null);
           return;
         }
         document.getElementById('modalMetodoPago').style.display = 'flex';
@@ -2638,7 +2665,7 @@
       if (!saldoDiv) return;
       if (monto > 0) {
         const saldo = total - monto;
-        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${Math.round(saldo).toLocaleString()}` : '✅ Pedido quedará pagado';
+        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${dinero2(saldo)}` : '✅ Pedido quedará pagado';
         saldoDiv.style.color = saldo > 0 ? '#dc2626' : '#16a34a';
       } else {
         saldoDiv.textContent = '';
@@ -2668,6 +2695,7 @@
       if (!original) return;
       pedidoEditando = JSON.parse(JSON.stringify(original));
       if (!pedidoEditando.extras) pedidoEditando.extras = [];
+      if (!pedidoEditando.itemsDetalle) pedidoEditando.itemsDetalle = [];
       renderizarEditorPedido();
       document.getElementById('modalEditarPedido').style.display = 'flex';
     };
@@ -2679,54 +2707,35 @@
 
     function renderizarEditorPedido() {
       let p = pedidoEditando;
-      let itemsHtml = '';
+      const attr = s => escapeHtml(String(s ?? '')).replace(/"/g, '&quot;');
+      const campoCant = p.tipo === 'evento' ? 'personas' : 'cantidad';
+      const etiqueta = p.tipo === 'evento' ? 'Personas' : 'Cantidad';
 
-      if (p.tipo === 'kilo') {
-        itemsHtml += `<h4>Platillos (Kilo)</h4>`;
-        p.itemsDetalle.forEach((it, i) => {
-          itemsHtml += `<div class="edit-row" style="display:flex; gap:10px; margin-bottom:8px;">
-               <input style="flex:2;" type="text" value="${escapeHtml(it.nombre)}" oninput="pedidoEditando.itemsDetalle[${i}].nombre=this.value">
-               <input style="flex:1;" type="number" placeholder="Cant" min="0" value="${it.cantidad}" oninput="pedidoEditando.itemsDetalle[${i}].cantidad=parseFloat(this.value)||0; if(pedidoEditando.itemsDetalle[${i}].cantidad===0){pedidoEditando.itemsDetalle.splice(${i},1); renderizarEditorPedido();}">
-             </div>`;
-        });
-      } else if (p.tipo === 'evento') {
-        itemsHtml += `<h4>Platillos (Personas)</h4>`;
-        p.itemsDetalle.forEach((it, i) => {
-          itemsHtml += `<div class="edit-row" style="display:flex; gap:10px; margin-bottom:8px;">
-               <input style="flex:2;" type="text" value="${escapeHtml(it.nombre)}" oninput="pedidoEditando.itemsDetalle[${i}].nombre=this.value">
-               <input style="flex:1;" type="number" placeholder="Personas" min="0" value="${it.personas}" oninput="pedidoEditando.itemsDetalle[${i}].personas=parseFloat(this.value)||0; if(pedidoEditando.itemsDetalle[${i}].personas===0){pedidoEditando.itemsDetalle.splice(${i},1); renderizarEditorPedido();}">
-             </div>`;
-        });
-      } else { // Venta directa
-        itemsHtml += `<h4>Productos</h4>`;
-        p.itemsDetalle.forEach((it, i) => {
-          itemsHtml += `<div class="edit-row" style="display:flex; gap:10px; margin-bottom:8px;">
-               <input style="flex:2;" type="text" value="${escapeHtml(it.nombre)}" oninput="pedidoEditando.itemsDetalle[${i}].nombre=this.value">
-               <input style="flex:1;" type="number" placeholder="Cant" min="0" value="${it.cantidad}" oninput="pedidoEditando.itemsDetalle[${i}].cantidad=parseFloat(this.value)||0; if(pedidoEditando.itemsDetalle[${i}].cantidad===0){pedidoEditando.itemsDetalle.splice(${i},1); renderizarEditorPedido();}">
-             </div>`;
-        });
-      }
-
-      let extrasHtml = `<h4>Extras</h4>`;
-      p.extras.forEach((ex, i) => {
-        extrasHtml += `<div class="edit-row" style="display:flex; gap:10px; margin-bottom:8px;">
-            <input style="flex:2;" type="text" value="${escapeHtml(ex.nombre)}" placeholder="Nombre" oninput="pedidoEditando.extras[${i}].nombre=this.value">
-            <input style="flex:1;" type="number" placeholder="Cant" min="0" value="${ex.cantidad}" oninput="pedidoEditando.extras[${i}].cantidad=parseFloat(this.value)||0; if(pedidoEditando.extras[${i}].cantidad===0){pedidoEditando.extras.splice(${i},1); renderizarEditorPedido();}">
+      // Escribir o borrar un número nunca quita el renglón; solo la ✕ lo elimina
+      const fila = (lista, it, i, campo, etiq) => `<div class="edit-row">
+            <input type="text" value="${attr(it.nombre)}" placeholder="Nombre" aria-label="Nombre" oninput="pedidoEditando.${lista}[${i}].nombre=this.value">
+            <input type="number" inputmode="decimal" step="any" min="0" placeholder="${etiq}" aria-label="${etiq}" value="${it[campo] || ''}" oninput="editarFila('${lista}',${i},'${campo}',this.value)">
+            <input type="number" inputmode="decimal" step="any" min="0" placeholder="Precio" aria-label="Precio" value="${precioFila(it) || ''}" oninput="editarFila('${lista}',${i},'precio',this.value)">
+            <button type="button" class="quitar" aria-label="Quitar" onclick="quitarFila('${lista}',${i})">✕</button>
           </div>`;
-      });
+      const encabezado = etiq => `<div class="edit-row edit-head"><span>NOMBRE</span><span>${etiq.toUpperCase()}</span><span>PRECIO ($)</span><span></span></div>`;
+
+      const itemsHtml = `<h4>Productos</h4>${encabezado(etiqueta)}` + p.itemsDetalle.map((it, i) => fila('itemsDetalle', it, i, campoCant, etiqueta)).join('');
+      const extrasHtml = `<h4>Extras</h4>` + (p.extras.length ? encabezado('Cantidad') : '') + p.extras.map((ex, i) => fila('extras', ex, i, 'cantidad', 'Cantidad')).join('');
 
       let html = `
        <h3 style="margin-top:0">✏️ Editar Pedido #${p.id}</h3>
        <div style="background:#f1f5f9; padding:15px; border-radius:10px; margin-bottom:15px;">
          <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">TOTAL DEL PEDIDO ($)</label>
-         <input type="number" id="edit-total" value="${p.total || 0}" style="font-size:24px; font-weight:bold; color:var(--brand-red); width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; box-sizing:border-box;" oninput="actualizarSaldoEditor()">
+         <input type="number" id="edit-total" inputmode="decimal" step="any" min="0" value="${p.total || 0}" style="font-size:24px; font-weight:bold; color:var(--brand-red); width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:10px; box-sizing:border-box;" oninput="pedidoEditando.total=parseFloat(this.value)||0; actualizarSaldoEditor()">
+         <div style="font-size:12px; color:#64748b; margin-top:6px;">Se actualiza al cambiar cantidades o precios. También puedes escribir el total que quieras.</div>
        </div>
        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:14px; margin-bottom:15px;">
          <label style="display:block; margin-bottom:5px; font-size:12px; color:#92400e;">💰 ANTICIPO RECIBIDO ($)</label>
-         <input type="number" id="edit-anticipo" value="${p.anticipo || 0}" min="0" style="width:100%; border:1px solid #fde68a; border-radius:6px; padding:8px; box-sizing:border-box; font-size:16px;" oninput="actualizarSaldoEditor()">
+         <input type="number" id="edit-anticipo" value="${p.anticipo || ''}" placeholder="0" inputmode="decimal" step="any" min="0" style="width:100%; border:1px solid #fde68a; border-radius:6px; padding:8px; box-sizing:border-box; font-size:16px;" oninput="pedidoEditando.anticipo=parseFloat(this.value)||0; actualizarSaldoEditor()">
          <div style="margin-top:8px;">
            <label style="font-size:11px; color:#92400e;">Método de pago del anticipo:</label>
-           <select id="edit-metodo-anticipo" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #fde68a;">
+           <select id="edit-metodo-anticipo" onchange="pedidoEditando.metodoPagoAnticipo=this.value||null" style="width:100%; margin-top:4px; padding:6px; border-radius:6px; border:1px solid #fde68a;">
              <option value="">Sin especificar</option>
              <option value="Efectivo" ${(p.metodoPagoAnticipo==='Efectivo')?'selected':''}>💵 Efectivo</option>
              <option value="Tarjeta" ${(p.metodoPagoAnticipo==='Tarjeta')?'selected':''}>💳 Tarjeta</option>
@@ -2736,34 +2745,62 @@
          <div id="edit-saldo-info" style="margin-top:6px; font-size:12px; font-weight:600; color:#dc2626;"></div>
        </div>
        <div style="margin-bottom:15px;">
-         <div style="max-height:280px; overflow-y:auto; padding-right:5px; margin-bottom:8px;">
-           ${itemsHtml}
-         </div>
+         <div style="margin-bottom:8px;">${itemsHtml}</div>
          <button class="btn btn-ghost" style="padding:8px; font-size:13px; border:1px dashed #cbd5e1; width:100%; margin-bottom:15px;" onclick="window.addPlatilloEdit()">➕ Agregar Ítem</button>
-         <div style="max-height:200px; overflow-y:auto; padding-right:5px; margin-bottom:8px;">
-           ${extrasHtml}
-         </div>
+         <div style="margin-bottom:8px;">${extrasHtml}</div>
          <button class="btn btn-ghost" style="padding:8px; font-size:13px; border:1px dashed #cbd5e1; width:100%; margin-bottom:15px;" onclick="window.addExtraEdit()">➕ Agregar Extra</button>
          <div>
            <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">NOTAS U OBSERVACIONES</label>
-           <textarea id="edit-notas" rows="3" style="width:100%; resize:none; padding:10px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">${p.notas || ''}</textarea>
+           <textarea id="edit-notas" rows="3" oninput="pedidoEditando.notas=this.value" style="width:100%; resize:none; padding:10px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">${escapeHtml(p.notas || '')}</textarea>
          </div>
        </div>
        <button class="btn-primary" style="width:100%; padding:14px;" onclick="window.guardarEdicionPedido(${p.id})">💾 Guardar Cambios</button>
        `;
 
       document.getElementById('modal-editar-body').innerHTML = html;
+      actualizarSaldoEditor();
     }
 
+    // El precio unitario se guarda con distinto nombre según el tipo de pedido
+    function precioFila(it) { return it.precio || it.precio_por_persona || it.precio_unitario || 0; }
+    function importeFila(it) { return Math.round(precioFila(it) * (it.personas ?? it.cantidad ?? 0) * 100) / 100; }
+
+    // Aplica el cambio y mueve el total solo por la diferencia: respeta envío y ajustes hechos a mano
+    function sumarAlTotal(diferencia) {
+      pedidoEditando.total = Math.max(0, Math.round(((pedidoEditando.total || 0) + diferencia) * 100) / 100);
+      document.getElementById('edit-total').value = pedidoEditando.total;
+      actualizarSaldoEditor();
+    }
+
+    window.editarFila = function (lista, i, campo, valor) {
+      const it = pedidoEditando[lista][i];
+      const antes = importeFila(it);
+      const n = Math.max(0, parseFloat(valor) || 0);
+      if (campo !== 'precio') it[campo] = n;
+      else if (lista === 'extras') it.precio = n;
+      else {
+        delete it.precio;
+        it[pedidoEditando.tipo === 'evento' ? 'precio_por_persona' : 'precio_unitario'] = n;
+      }
+      if (lista === 'itemsDetalle') it.subtotal = importeFila(it);
+      sumarAlTotal(importeFila(it) - antes);
+    };
+
+    window.quitarFila = function (lista, i) {
+      const [it] = pedidoEditando[lista].splice(i, 1);
+      sumarAlTotal(-importeFila(it));
+      renderizarEditorPedido();
+    };
+
     window.addPlatilloEdit = function () {
-      if (pedidoEditando.tipo === 'kilo') pedidoEditando.itemsDetalle.push({ nombre: "Nuevo Platillo", cantidad: 1, kilos: 1, precio: 0 });
-      else if (pedidoEditando.tipo === 'evento') pedidoEditando.itemsDetalle.push({ nombre: "Nuevo Platillo", personas: 1, precio: 0 });
-      else pedidoEditando.itemsDetalle.push({ nombre: "Nuevo Producto", cantidad: 1, precio_unitario: 0 });
+      if (pedidoEditando.tipo === 'kilo') pedidoEditando.itemsDetalle.push({ nombre: '', cantidad: 1, kilos: 1, precio_unitario: 0 });
+      else if (pedidoEditando.tipo === 'evento') pedidoEditando.itemsDetalle.push({ nombre: '', personas: 1, precio_por_persona: 0 });
+      else pedidoEditando.itemsDetalle.push({ nombre: '', cantidad: 1, precio_unitario: 0 });
       renderizarEditorPedido();
     };
 
     window.addExtraEdit = function () {
-      pedidoEditando.extras.push({ nombre: "Nuevo Extra", cantidad: 1, precio: 0 });
+      pedidoEditando.extras.push({ nombre: '', cantidad: 1, precio: 0 });
       renderizarEditorPedido();
     };
 
@@ -2774,7 +2811,7 @@
       if (!saldoDiv) return;
       if (anticipo > 0) {
         const saldo = total - anticipo;
-        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${Math.round(saldo).toLocaleString()}` : '✅ Pedido liquidado con el anticipo';
+        saldoDiv.textContent = saldo > 0 ? `⚠️ Saldo pendiente: $${dinero2(saldo)}` : '✅ Pedido liquidado con el anticipo';
         saldoDiv.style.color = saldo > 0 ? '#dc2626' : '#16a34a';
       } else {
         saldoDiv.textContent = '';
@@ -2786,6 +2823,13 @@
       let newNotas = document.getElementById('edit-notas').value;
       let newAnticipo = parseFloat(document.getElementById('edit-anticipo')?.value) || 0;
       let newMetodoAnticipo = document.getElementById('edit-metodo-anticipo')?.value || null;
+
+      const incompleta = [...pedidoEditando.itemsDetalle, ...pedidoEditando.extras]
+        .find(it => !(it.nombre || '').trim() || !((it.personas ?? it.cantidad) > 0));
+      if (incompleta) {
+        alert(`Falta el nombre o la cantidad de "${incompleta.nombre || 'un producto'}". Complétalo o quítalo con la ✕.`);
+        return;
+      }
 
       // Preparar body
       pedidoEditando.total = newTotal;

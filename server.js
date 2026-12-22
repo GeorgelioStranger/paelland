@@ -74,10 +74,20 @@ const gastoSchema = new mongoose.Schema({
   nombreInsumo: String,
   cantidadInsumo: Number,
   unidadInsumo: String,
+  // Pago de sueldo: id del empleado en Configuracion "empleados"
+  empleadoId: Number,
   creadoEn: { type: Date, default: Date.now }
 });
 
 const Gasto = mongoose.model('Gasto', gastoSchema);
+
+// ------------------- MODELO CONFIGURACIÓN -------------------
+// Guarda listas editables: "precios" (catálogo) y "empleados" (para sueldos)
+const configuracionSchema = new mongoose.Schema({
+  clave: { type: String, required: true, unique: true },
+  valor: mongoose.Schema.Types.Mixed
+});
+const Configuracion = mongoose.model('Configuracion', configuracionSchema);
 
 // ------------------- MODELO RECETA -------------------
 const recetaSchema = new mongoose.Schema({
@@ -333,12 +343,49 @@ app.delete('/pedidos/:id', authMiddleware, async (req, res) => {
   }
 });
 
+// =================== CONFIGURACIÓN ===================
+const esTexto = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 80;
+const esPrecio = v => v === null || (typeof v === 'number' && isFinite(v) && v > 0);
+const CONFIG_VALIDA = {
+  precios: v => v.every(p => p && esTexto(p.nombre) && esPrecio(p.kilo) && esPrecio(p.medio) && esPrecio(p.persona)),
+  empleados: v => v.every(e => e && Number.isInteger(e.id) && esTexto(e.nombre))
+};
+
+app.get('/configuracion/:clave', authMiddleware, async (req, res) => {
+  const { clave } = req.params;
+  if (!Object.hasOwn(CONFIG_VALIDA, clave)) return res.status(404).json({ error: 'Configuración no encontrada' });
+  if (clave === 'empleados' && req.userRole !== 'admin') return res.status(403).json({ error: 'Permisos insuficientes' });
+  try {
+    const conf = await Configuracion.findOne({ clave });
+    res.json({ valor: conf ? conf.valor : null });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al obtener configuración' });
+  }
+});
+
+app.put('/configuracion/:clave', authMiddleware, async (req, res) => {
+  if (req.userRole !== 'admin') return res.status(403).json({ error: 'Permisos insuficientes' });
+  const { clave } = req.params;
+  if (!Object.hasOwn(CONFIG_VALIDA, clave)) return res.status(404).json({ error: 'Configuración no encontrada' });
+  const { valor } = req.body;
+  if (!Array.isArray(valor) || !valor.length || !CONFIG_VALIDA[clave](valor)) return res.status(400).json({ error: 'Datos inválidos' });
+  try {
+    await Configuracion.findOneAndUpdate({ clave }, { $set: { valor } }, { upsert: true });
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al guardar configuración' });
+  }
+});
+
 // =================== GASTOS ===================
 
 app.get('/gastos', authMiddleware, async (req, res) => {
   try {
-    const { desde, hasta } = req.query;
+    const { desde, hasta, sueldos } = req.query;
     let query = {};
+    // Los sueldos por empleado solo los ve el admin
+    if (req.userRole !== 'admin') query.empleadoId = null;
+    else if (sueldos) query.empleadoId = { $ne: null };
     if (desde && hasta) query.fecha = { $gte: desde, $lte: hasta };
     else if (desde) query.fecha = { $gte: desde };
     const gastos = await Gasto.find(query).sort({ creadoEn: -1 });
@@ -350,8 +397,9 @@ app.get('/gastos', authMiddleware, async (req, res) => {
 
 app.post('/gastos', authMiddleware, async (req, res) => {
   try {
-    const { descripcion, monto, categoria, fecha, esInsumo, nombreInsumo, cantidadInsumo, unidadInsumo } = req.body;
-    
+    const { descripcion, monto, categoria, fecha, esInsumo, nombreInsumo, cantidadInsumo, unidadInsumo, empleadoId } = req.body;
+    if (empleadoId != null && req.userRole !== 'admin') return res.status(403).json({ error: 'Permisos insuficientes' });
+
     const gasto = new Gasto({
       descripcion,
       monto: parseFloat(monto),
@@ -359,8 +407,10 @@ app.post('/gastos', authMiddleware, async (req, res) => {
       fecha: fecha || new Date().toISOString().split('T')[0],
       esInsumo: !!esInsumo,
       nombreInsumo,
-      cantidadInsumo: parseFloat(cantidadInsumo),
-      unidadInsumo
+      // undefined y no NaN: Mongoose rechaza NaN y el gasto no se guardaba
+      cantidadInsumo: parseFloat(cantidadInsumo) || undefined,
+      unidadInsumo,
+      empleadoId
     });
     await gasto.save();
 
@@ -783,7 +833,7 @@ app.post('/pedidos/enviar-ticket-whatsapp', authMiddleware, async (req, res) => 
 
     const notasStr = pedido.notas ? `\n*Notas:* ${pedido.notas}\n` : '';
     const tituloMsg = pedido.tipo === 'evento' ? 'Pedido CONFIRMADO - EVENTO' : 'PEDIDO CONFIRMADO - PAELLA';
-    const mensajeTexto = `*${tituloMsg}*\n👤 ${clienteStr}\n📅 ${fechaStr} ${horaStr}\n\n*Productos:*\n${lineasText}${trasladoStr}${notasStr}\n*Total a pagar: $${Math.round(totalVenta).toLocaleString('es-MX')}*\n\nGracias por tu preferencia.`;
+    const mensajeTexto = `*${tituloMsg}*\n👤 ${clienteStr}\n📅 ${fechaStr} ${horaStr}\n\n*Productos:*\n${lineasText}${trasladoStr}${notasStr}\n*Total a pagar: $${totalVenta.toLocaleString('es-MX', { maximumFractionDigits: 2 })}*\n\nGracias por tu preferencia.`;
 
     await whatsappModule.enviarPDFCliente(pedido.telefono, mensajeTexto, pdfBuffer, nombreCliente);
     res.json({ ok: true, mensaje: 'Mensaje y PDF enviados correctamente.' });
