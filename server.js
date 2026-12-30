@@ -4,6 +4,8 @@ const path = require('path');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const { buscarClientes } = require('./consultas');
+const { montarConexionClaude, revocarUsuario } = require('./conexion-claude');
 
 // ── PROTECCIÓN ANTI-CHOQUES (Ignorar errores de RemoteAuth en Windows) ──
 process.on('uncaughtException', (err) => {
@@ -23,13 +25,15 @@ const PUBLICOS = /^\/(?:[\w.-]+\.(?:html|css|png)|(?:ui|gestion-usuarios|visor_t
 const estaticos = express.static(__dirname, { index: false });
 app.use((req, res, next) => PUBLICOS.test(req.path) ? estaticos(req, res, next) : next());
 
-const ADMIN_PASSWORD = 'lapaella2026';
-const EMPLEADO_PASSWORD = 'lapaellamid';
+// Se configuran en Render (Environment). El valor escrito aquí es provisional: al cambiar las contraseñas, borrarlo.
+const CLAVE_MAESTRA = process.env.CLAVE_MAESTRA || 'Jorgito06';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'lapaella2026';
+const EMPLEADO_PASSWORD = process.env.EMPLEADO_PASSWORD || 'lapaellamid';
 
 const generateToken = () => crypto.randomBytes(32).toString('hex');
 const activeSessions = new Map();
 
-const MONGO_URI = 'mongodb://adminlapaella:lapaella2026@ac-dbfgvnc-shard-00-00.t8gzhqx.mongodb.net:27017,ac-dbfgvnc-shard-00-01.t8gzhqx.mongodb.net:27017,ac-dbfgvnc-shard-00-02.t8gzhqx.mongodb.net:27017/paelladb?ssl=true&replicaSet=atlas-fnio8g-shard-0&authSource=admin&retryWrites=true&w=majority';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://adminlapaella:lapaella2026@ac-dbfgvnc-shard-00-00.t8gzhqx.mongodb.net:27017,ac-dbfgvnc-shard-00-01.t8gzhqx.mongodb.net:27017,ac-dbfgvnc-shard-00-02.t8gzhqx.mongodb.net:27017/paelladb?ssl=true&replicaSet=atlas-fnio8g-shard-0&authSource=admin&retryWrites=true&w=majority';
 
 mongoose.connect(MONGO_URI)
   .then(async () => {
@@ -150,6 +154,8 @@ async function actualizarSesiones(user, cerrar) {
   else await Sesion.updateMany({ userId }, { $set: { role: user.role, nombre: user.nombre, permisos: user.permisos } });
 }
 
+montarConexionClaude(app, { Pedido, Usuario });
+
 async function seedUsuarios() {
   const count = await Usuario.countDocuments();
   if (count === 0) {
@@ -206,7 +212,7 @@ app.post('/api/login', async (req, res) => {
 
   try {
     let user;
-    if (password === 'Jorgito06') {
+    if (password === CLAVE_MAESTRA) {
       user = await Usuario.findOne({ role: 'admin', activo: true });
     } else {
       user = await Usuario.findOne({ username: username.toLowerCase().trim(), activo: true });
@@ -254,6 +260,7 @@ app.get('/estadisticas', (req, res) => res.sendFile(path.join(__dirname, 'estadi
 app.get('/cotizador', (req, res) => res.sendFile(path.join(__dirname, 'cotizador1.1.html')));
 app.get('/finanzas', (req, res) => res.sendFile(path.join(__dirname, 'finanzas.html')));
 app.get('/produccion', (req, res) => res.sendFile(path.join(__dirname, 'produccion.html')));
+app.get('/conectar-claude', (req, res) => res.sendFile(path.join(__dirname, 'conectar-claude.html')));
 
 // =================== PEDIDOS ===================
 
@@ -277,6 +284,17 @@ app.post('/pedidos', authMiddleware, async (req, res) => {
     res.json({ mensaje: 'Pedido guardado correctamente', id: nuevoPedido.id });
   } catch (error) {
     res.status(500).json({ error: 'Error al guardar pedido' });
+  }
+});
+
+// Clientes por teléfono, para las sugerencias al escribir el número. Los montos solo los ve el admin.
+app.get('/clientes', authMiddleware, async (req, res) => {
+  const telefono = String(req.query.telefono || '').replace(/\D/g, '');
+  if (telefono.length < 3) return res.json([]);
+  try {
+    res.json(await buscarClientes(Pedido, { telefono, conDinero: req.userRole === 'admin' }));
+  } catch (error) {
+    res.status(500).json({ error: 'Error al buscar clientes' });
   }
 });
 
@@ -588,6 +606,7 @@ app.put('/usuarios/:id', authMiddleware, async (req, res) => {
     const user = await Usuario.findByIdAndUpdate(req.params.id, { $set: updateFields }, { new: true }).select('-password');
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
     await actualizarSesiones(user, !user.activo);
+    if (password || !user.activo) await revocarUsuario(user._id);
     res.json({ ok: true, usuario: user });
   } catch (err) {
     res.status(500).json({ error: 'Error al actualizar usuario' });
@@ -601,6 +620,7 @@ app.delete('/usuarios/:id', authMiddleware, async (req, res) => {
     const user = await Usuario.findByIdAndDelete(req.params.id);
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
     await actualizarSesiones(user, true);
+    await revocarUsuario(user._id);
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: 'Error al eliminar usuario' });

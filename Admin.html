@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Admin Paella - Autenticado</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -948,8 +948,8 @@
   <script>pintarMenu()</script>
 
   <script>
-    function cerrarSesion() {
-      if (confirm('¿Deseas cerrar tu sesión actual?')) {
+    async function cerrarSesion() {
+      if (await confirmar('¿Cerrar tu sesión?', 'Cerrar sesión')) {
         const token = localStorage.getItem('auth_token');
         fetch('/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).catch(() => {});
         ['auth_token', 'user_role', 'user_name', 'user_id', 'user_permisos'].forEach(k => localStorage.removeItem(k));
@@ -1404,7 +1404,6 @@
     let userRole = localStorage.getItem(ROLE_KEY);
 
     if (!authToken || !userRole) {
-      alert('Sesión inválida. Inicia sesión en el portal.');
       window.location.href = '/';
       throw new Error('No autenticado');
     }
@@ -1510,9 +1509,9 @@
       finally { if (btn) { btn.innerHTML = orig; btn.disabled = false; } }
     }
 
-    function aplicarFiltrosAPedidos(pedidos) {
+    function aplicarFiltrosAPedidos(pedidos, omitirTexto = false) {
       return pedidos.filter(p => {
-        if (filtros.texto && !`${p.nombre} ${p.telefono}`.toLowerCase().includes(filtros.texto.toLowerCase())) return false;
+        if (!omitirTexto && !coincideTexto(p, filtros.texto)) return false;
         if (filtros.desde && p.fechaEntrega && p.fechaEntrega < filtros.desde) return false;
         if (filtros.hasta && p.fechaEntrega && p.fechaEntrega > filtros.hasta) return false;
         if (filtros.tipo && p.tipo !== filtros.tipo) return false;
@@ -1520,6 +1519,14 @@
         if (filtros.metodoPago && p.metodoPago !== filtros.metodoPago) return false;
         return true;
       });
+    }
+
+    // Por nombre, o por número aunque se escriba con espacios o guiones
+    function coincideTexto(p, texto) {
+      const t = texto.trim().toLowerCase();
+      if (!t || `${p.nombre} ${p.telefono}`.toLowerCase().includes(t)) return true;
+      const digitos = /^[\d\s()+-]+$/.test(t) ? t.replace(/\D/g, '').slice(-10) : '';
+      return digitos.length > 0 && claveTelefono(p.telefono).includes(digitos);
     }
 
     function actualizarFiltrosDesdeUI() {
@@ -1783,7 +1790,8 @@
     }
 
     function renderizarClientes() {
-      let pedidosFiltrados = aplicarFiltrosAPedidos(todosPedidos);
+      // El texto se busca al final, sobre el cliente ya agrupado, para que su total salga completo
+      let pedidosFiltrados = aplicarFiltrosAPedidos(todosPedidos, true);
       let entregadosFiltrados = pedidosFiltrados.filter(p => p.status === 'Entregado');
       let contenedor = document.getElementById('listaClientes');
       let contenedorKpis = document.getElementById('clientes-kpis');
@@ -1798,13 +1806,11 @@
         let nombre = p.nombre || 'Anónimo';
         let telefono = p.telefono || '';
 
-        // Excluir ventas genéricas de mostrador de la lista de clientes leales
-        if (nombre.toLowerCase() === 'venta en mostrador' || nombre.toLowerCase() === 'venta en local' || (p.tipo === 'venta_directa' && nombre === 'Anónimo')) {
-          return;
-        }
+        // Excluir ventas genéricas de mostrador (sin teléfono no se sabe de quién son)
+        if (!claveTelefono(telefono) && esGenerico(p)) return;
 
-        let key = `${nombre}|${telefono}`;
-        if (!clientesMap.has(key)) clientesMap.set(key, { nombre, telefono, pedidos: [], totalGastado: 0, totalPedidos: 0, ultimaCompra: new Date(0) });
+        let key = claveCliente(p);
+        if (!clientesMap.has(key)) clientesMap.set(key, { key, nombre, telefono, nombres: [], pedidos: [], totalGastado: 0, totalPedidos: 0, ultimaCompra: new Date(0) });
         let cliente = clientesMap.get(key);
         cliente.pedidos.push(p);
         cliente.totalGastado += (p.total || 0);
@@ -1815,7 +1821,13 @@
           cliente.ultimaCompra = fechaPedido;
         }
       });
-      let clientesArray = Array.from(clientesMap.values()).sort((a, b) => {
+      // Nombres de todos sus pedidos, también los pendientes. Vienen del más reciente al más antiguo: el primero es el actual
+      todosPedidos.forEach(p => {
+        const c = clientesMap.get(claveCliente(p));
+        if (c && !esGenerico(p) && !c.nombres.includes(p.nombre.trim())) c.nombres.push(p.nombre.trim());
+      });
+      clientesMap.forEach(c => { c.nombre = c.nombres[0] || 'Sin nombre'; });
+      let clientesArray = Array.from(clientesMap.values()).filter(c => coincideTexto({ nombre: c.nombres.join(' '), telefono: c.telefono }, filtros.texto)).sort((a, b) => {
         if (b.totalPedidos !== a.totalPedidos) return b.totalPedidos - a.totalPedidos;
         return b.totalGastado - a.totalGastado;
       });
@@ -1858,33 +1870,39 @@
         contenedorKpis.innerHTML = '';
       }
 
-      contenedor.innerHTML = '';
+      contenedor.innerHTML = clientesArray.length ? '' : '<div class="empty-message">No hay clientes con los filtros actuales.</div>';
       clientesArray.forEach(cliente => {
         let pedidosRecientes = [...cliente.pedidos].sort((a, b) => new Date(b.fechaEntrega) - new Date(a.fechaEntrega)).slice(0, 3);
         let pedidosHtml = pedidosRecientes.map(p => `<div class="pedido-item"><span class="pedido-fecha">${formatearFechaLocal(p.fechaEntrega)}</span><span>${p.tipo === 'kilo' ? 'Kilo' : p.tipo === 'evento' ? 'Evento' : 'Directa'}</span><span class="pedido-total">$${Math.round(p.total || 0).toLocaleString()}</span><span class="ver-detalle" onclick="event.stopPropagation(); verDetallePedido('${p._id || p.id}')">Ver detalle</span></div>`).join('');
         let card = document.createElement('div'); card.className = 'cliente-card';
-        card.onclick = (e) => { if (e.target.classList && e.target.classList.contains('ver-detalle')) return; verHistorialCompleto(cliente.nombre, cliente.telefono); };
+        card.onclick = (e) => { if (e.target.classList && e.target.classList.contains('ver-detalle')) return; verHistorialCompleto(cliente.key); };
         card.innerHTML = `<div class="cliente-header"><div class="cliente-nombre">${escapeHtml(cliente.nombre)}</div><div class="cliente-telefono">${escapeHtml(cliente.telefono || 'Sin teléfono')}</div></div>
-        <div class="cliente-stats"><span class="stat">Pedidos entregados: ${cliente.totalPedidos}</span><span class="stat">Total gastado: $${Math.round(cliente.totalGastado).toLocaleString()}</span><span class="stat">Promedio: $${Math.round(cliente.totalGastado / cliente.totalPedidos).toLocaleString()}</span></div>
-        <div class="pedidos-lista"><strong>Últimos pedidos:</strong> ${pedidosHtml || '<div>Sin pedidos recientes</div>'}<div><button class="btn-proceso" class="btn btn-ghost btn-chico" >Ver historial completo</button></div></div>`;
+        ${cliente.nombres.length > 1 ? `<div class="p-nota">También como ${cliente.nombres.slice(1).map(escapeHtml).join(', ')}</div>` : ''}
+        <div class="cliente-stats"><span class="stat">Última compra: ${formatearFechaLocal(cliente.pedidos.map(p => p.fechaEntrega || '').sort().pop())}</span><span class="stat">Pedidos entregados: ${cliente.totalPedidos}</span><span class="stat">Total gastado: $${Math.round(cliente.totalGastado).toLocaleString()}</span><span class="stat">Promedio: $${Math.round(cliente.totalGastado / cliente.totalPedidos).toLocaleString()}</span></div>
+        <div class="pedidos-lista"><strong>Últimos pedidos:</strong> ${pedidosHtml || '<div>Sin pedidos recientes</div>'}<div><button class="btn btn-ghost btn-chico" >Ver historial completo</button></div></div>`;
         contenedor.appendChild(card);
       });
     }
 
-    function verHistorialCompleto(nombre, telefono) {
-      let pedidosCliente = todosPedidos.filter(p => p.nombre === nombre && p.telefono === telefono);
-      pedidosCliente = aplicarFiltrosAPedidos(pedidosCliente);
+    // Mismo teléfono = mismo cliente, aunque el nombre cambie. Sin teléfono, se agrupa por nombre.
+    function claveCliente(p) { return claveTelefono(p.telefono) || 'n:' + (p.nombre || 'Anónimo').trim().toLowerCase(); }
+    function esGenerico(p) { return ['', 'anónimo', 'venta en mostrador', 'venta en local'].includes((p.nombre || '').trim().toLowerCase()); }
+
+    function verHistorialCompleto(key) {
+      let pedidosCliente = aplicarFiltrosAPedidos(todosPedidos.filter(p => claveCliente(p) === key), true);
       if (pedidosCliente.length === 0) { alert('No hay pedidos con los filtros actuales para este cliente.'); return; }
+      const { nombre } = pedidosCliente.find(p => !esGenerico(p)) || { nombre: 'Sin nombre' };
+      const { telefono } = pedidosCliente[0];
       pedidosCliente.sort((a, b) => new Date(b.fechaEntrega) - new Date(a.fechaEntrega));
-      let totalGeneral = pedidosCliente.reduce((s, p) => s + (p.total || 0), 0);
+      let totalGeneral = pedidosCliente.filter(p => p.status === 'Entregado').reduce((s, p) => s + (p.total || 0), 0);
       let entregadosCount = pedidosCliente.filter(p => p.status === 'Entregado').length;
-      let html = `<h3>Historial de ${escapeHtml(nombre)}</h3><p>${escapeHtml(telefono || 'No registrado')}</p><p>Total gastado: $${Math.round(totalGeneral).toLocaleString()} (${entregadosCount} entregados, ${pedidosCliente.length - entregadosCount} pendientes/proceso)</p><div class="historial-completo">`;
+      let html = `<h3>Historial de ${escapeHtml(nombre)}</h3><p>${escapeHtml(telefono || 'No registrado')}</p><p>Total comprado: $${Math.round(totalGeneral).toLocaleString()} (${entregadosCount} entregados, ${pedidosCliente.length - entregadosCount} pendientes/proceso)</p><div class="historial-completo">`;
       pedidosCliente.forEach(p => {
         let badgeClass = estadoClase(p.status);
         html += `<div class="historial-item"><div><strong>${formatearFechaLocal(p.fechaEntrega)}</strong> - ${p.tipo === 'kilo' ? 'Kilo' : p.tipo === 'evento' ? 'Evento' : 'Directa'} <span class="badge ${badgeClass}">${p.status}</span></div>
         <div>$${Math.round(p.total || 0).toLocaleString()} | ${p.tipoEntrega === 'domicilio' ? 'Domicilio' : 'Pick up'} ${p.direccion ? `- ${escapeHtml(p.direccion)}` : ''}</div>
         <div>${p.horaEntrega || 'Sin hora'}</div>
-        <div><button class="btn-proceso" style="background:#3b82f6;color:white;padding:2px 10px;" onclick="verDetallePedido('${p._id || p.id}'); cerrarModalHistorial();">Ver detalle</button></div></div>`;
+        <div><button class="btn btn-ghost btn-chico" onclick="verDetallePedido('${p._id || p.id}'); cerrarModalHistorial();">Ver detalle</button></div></div>`;
       });
       html += `</div>`;
       document.getElementById('modal-historial-body').innerHTML = html;
@@ -2022,7 +2040,7 @@
     async function revertirAPendiente(id) {
       const pedido = todosPedidos.find(p => p._id === id || String(p.id) === String(id));
       const nombre = pedido?.nombre || 'este pedido';
-      if (!confirm(`¿Regresar el pedido de "${nombre}" a Pedidos Activos?\n\nEl estado cambiará a Pendiente y se limpiará el método de pago registrado.`)) return;
+      if (!await confirmar(`¿Regresar el pedido de "${nombre}" a Pedidos Activos?\n\nEl estado cambiará a Pendiente y se limpiará el método de pago registrado.`, 'Regresar', false)) return;
       try {
         await authFetch(`/pedidos/${id}`, {
           method: 'PUT',
@@ -2117,7 +2135,7 @@
     cargarInventarioPaelleras();
 
     async function editarInventarioPaelleras() {
-      const n = parseInt(prompt('¿Cuántas paelleras tienes en total en tu inventario?', inventarioPaelleras));
+      const n = parseInt(await pedirDato('¿Cuántas paelleras tienes en total?', inventarioPaelleras, true));
       if (isNaN(n) || n < 0) return;
       try {
         const res = await authFetch('/configuracion/paelleras', {
@@ -2134,7 +2152,7 @@
       if (!pedido) return;
       const faltantes = (pedido.paelleras || 0) - (pedido.paellerasDevueltas || 0);
       if (faltantes <= 0) { alert('Este cliente ya devolvió todas sus paelleras.'); return; }
-      const input = prompt(`¿Cuántas paelleras devuelve ${pedido.nombre}?\n(Pendientes: ${faltantes})`, faltantes);
+      const input = await pedirDato(`¿Cuántas paelleras devuelve ${pedido.nombre}?\nLe faltan ${faltantes} por devolver.`, faltantes, true);
       const cant = parseInt(input);
       if (!cant || cant <= 0 || isNaN(cant)) return;
       const nuevaDevueltas = Math.min((pedido.paellerasDevueltas || 0) + cant, pedido.paelleras || 0);
@@ -2148,7 +2166,7 @@
       } catch (e) { alert('Error al registrar devolución.'); }
     }
     async function eliminarPedido(id) {
-      if (!confirm('¿Eliminar permanentemente?')) return;
+      if (!await confirmar('¿Eliminar este pedido?\nNo se puede recuperar.', 'Eliminar', true)) return;
       try {
         const res = await authFetch(`/pedidos/${id}`, { method: 'DELETE' });
         if (!res.ok) throw new Error();
@@ -2586,7 +2604,7 @@
     }
 
     async function eliminarGasto(id) {
-      if (!confirm('¿Eliminar este gasto?')) return;
+      if (!await confirmar('¿Eliminar este gasto?', 'Eliminar', true)) return;
       try {
         await authFetch(`/gastos/${id}`, { method: 'DELETE' });
         filtrarGastosPeriodo('rango');
@@ -2701,6 +2719,16 @@
 
       let html = `
        <h3 style="margin-top:0">Editar Pedido #${p.id}</h3>
+       <div class="grupo grupo-2">
+         <div>
+           <label for="edit-fecha">Fecha de entrega</label>
+           <input type="date" id="edit-fecha" value="${attr(p.fechaEntrega)}" oninput="pedidoEditando.fechaEntrega=this.value">
+         </div>
+         <div>
+           <label for="edit-hora">Hora de entrega</label>
+           <input type="time" id="edit-hora" value="${attr(p.horaEntrega)}" oninput="pedidoEditando.horaEntrega=this.value">
+         </div>
+       </div>
        <div class="grupo">
          <label style="display:block; margin-bottom:5px; font-size:12px; color:#64748b;">Total del pedido</label>
          <input type="number" id="edit-total" inputmode="decimal" step="any" min="0" value="${p.total || 0}" oninput="pedidoEditando.total=parseFloat(this.value)||0; actualizarSaldoEditor()">
@@ -2807,6 +2835,13 @@
         return;
       }
 
+      // Que no se borre por accidente; los pedidos viejos que nunca tuvieron hora sí se pueden guardar
+      const antes = todosPedidos.find(p => String(p.id) === String(id)) || {};
+      if (['fechaEntrega', 'horaEntrega'].some(k => antes[k] && !pedidoEditando[k])) {
+        alert('Falta la fecha o la hora de entrega.');
+        return;
+      }
+
       // Preparar body
       pedidoEditando.total = newTotal;
       pedidoEditando.notas = newNotas;
@@ -2821,7 +2856,7 @@
         });
         if (!res.ok) throw new Error();
 
-        alert("Pedido actualizado correctamente!");
+        showToast('Pedido actualizado', 'success');
         cerrarModalEditar();
         await cargarPedidos();
       } catch (e) {
@@ -2911,10 +2946,9 @@
       // --- 5. Clientes inactivos (top 3) ---
       const clientesMap = new Map();
       entregados.forEach(p => {
-        const nombre = p.nombre || 'Anónimo';
-        if (nombre.toLowerCase() === 'venta en mostrador' || nombre.toLowerCase() === 'venta en local') return;
-        if (p.tipo === 'venta_directa' && nombre === 'Anónimo') return;
-        const key = `${nombre}|${p.telefono || ''}`;
+        if (esGenerico(p)) return;
+        const nombre = p.nombre;
+        const key = claveCliente(p);
         if (!clientesMap.has(key)) clientesMap.set(key, { nombre, telefono: p.telefono, ultimaCompra: new Date(0), pedidos: 0 });
         const c = clientesMap.get(key);
         c.pedidos++;
@@ -3120,7 +3154,7 @@
     }
 
     async function eliminarUsuario(id, nombre) {
-      if (!confirm(`¿Eliminar al usuario "${nombre}"? Esta acción no se puede deshacer.`)) return;
+      if (!await confirmar(`¿Eliminar al usuario "${nombre}"? Esta acción no se puede deshacer.`, 'Eliminar', true)) return;
       try {
         const res = await authFetch(`/usuarios/${id}`, { method: 'DELETE' });
         const data = await res.json();

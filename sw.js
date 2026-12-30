@@ -3,7 +3,7 @@
 //  v1.0.0
 // ============================================================
 
-const CACHE_NAME = 'paelland-shell-v3';
+const CACHE_NAME = 'paelland-shell-v4';
 
 // Archivos del "shell" de la app que se pre-cachean al instalar
 const SHELL_ASSETS = [
@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   // 2. Ignorar llamadas a la API — siempre van a la red, sin caché
-  if (url.pathname.startsWith('/api/')) return;
+  if (/^\/(api|clientes|mcp|oauth|\.well-known)(\/|$)/.test(url.pathname)) return;
 
   // 3. Ignorar peticiones cross-origin (CDN, Google Fonts, etc.)
   //    excepto Google Fonts que sí queremos cachear

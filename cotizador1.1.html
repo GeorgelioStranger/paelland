@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Cotizador Paella - Guardar, Confirmar y PDF</title>
   <!-- Eliminado HTML2Canvas y jsPDF, ahora usamos visor_ticket.js -->
   <link rel="stylesheet" href="style.css">
@@ -755,7 +755,6 @@
     let userRole = localStorage.getItem(ROLE_KEY);
 
     if (!authToken || !userRole) {
-      alert('Sesión inválida. Inicia sesión en el portal.');
       window.location.href = '/';
       throw new Error('No autenticado');
     }
@@ -776,8 +775,8 @@
   <script>pintarMenu()</script>
 
   <script>
-    function cerrarSesion() {
-      if (confirm('¿Deseas cerrar tu sesión actual?')) {
+    async function cerrarSesion() {
+      if (await confirmar('¿Cerrar tu sesión?', 'Cerrar sesión')) {
         const token = localStorage.getItem('auth_token');
         fetch('/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).catch(() => {});
         ['auth_token', 'user_role', 'user_name', 'user_id', 'user_permisos'].forEach(k => localStorage.removeItem(k));
@@ -826,15 +825,17 @@
               <div style="display:grid; grid-template-columns: 85px 1fr; gap:8px;">
                 <select id="k-pais"
                   style="width:100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-family: inherit; font-size: 0.9rem; background: var(--bg-main);"
-                  onchange="if(this.value==='otro'){ let o = prompt('Ingresa el código de país con el signo + (ej. +54):'); if(o){ let opt = new Option('' + o, o, true, true); this.add(opt, this.options[this.options.length-1]); this.value = o; } else { this.value = '+52'; } } kCalc()">
+                  onchange="elegirPais(this, 'k')">
                   <option value="+52" selected>🇲🇽 +52</option>
                   <option value="+1">🇺🇸 +1</option>
                   <option value="+34">🇪🇸 +34</option>
                   <option value="otro">Otro...</option>
                 </select>
-                <input type="tel" id="k-telefono" placeholder="1234567890" style="width:100%; min-width:0;"
+                <input type="tel" id="k-telefono" placeholder="10 dígitos" inputmode="tel" autocomplete="off" style="width:100%; min-width:0;"
                   oninput="kCalc()">
               </div>
+              <div class="cliente-sug" id="k-sug" role="listbox" aria-label="Clientes con ese número" hidden></div>
+              <div class="cliente-info" id="k-info" hidden></div>
             </div>
             <div class="field">
               <label>Fecha de entrega</label>
@@ -990,15 +991,17 @@
               <div style="display:grid; grid-template-columns: 85px 1fr; gap:8px;">
                 <select id="e-pais"
                   style="width:100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-family: inherit; font-size: 0.9rem; background: var(--bg-main);"
-                  onchange="if(this.value==='otro'){ let o = prompt('Ingresa el código de país con el signo + (ej. +54):'); if(o){ let opt = new Option('' + o, o, true, true); this.add(opt, this.options[this.options.length-1]); this.value = o; } else { this.value = '+52'; } } eCalc()">
+                  onchange="elegirPais(this, 'e')">
                   <option value="+52" selected>🇲🇽 +52</option>
                   <option value="+1">🇺🇸 +1</option>
                   <option value="+34">🇪🇸 +34</option>
                   <option value="otro">Otro...</option>
                 </select>
-                <input type="tel" id="e-telefono" placeholder="1234567890" style="width:100%; min-width:0;"
+                <input type="tel" id="e-telefono" placeholder="10 dígitos" inputmode="tel" autocomplete="off" style="width:100%; min-width:0;"
                   oninput="eCalc()">
               </div>
+              <div class="cliente-sug" id="e-sug" role="listbox" aria-label="Clientes con ese número" hidden></div>
+              <div class="cliente-info" id="e-info" hidden></div>
             </div>
             <div class="field">
               <label>Fecha</label>
@@ -1145,7 +1148,9 @@
             </div>
             <div class="field" style="flex:1;">
               <label>Teléfono (opcional)</label>
-              <input type="tel" id="vd-telefono" placeholder="Teléfono">
+              <input type="tel" id="vd-telefono" placeholder="10 dígitos" inputmode="tel" autocomplete="off">
+              <div class="cliente-sug" id="vd-sug" role="listbox" aria-label="Clientes con ese número" hidden></div>
+              <div class="cliente-info" id="vd-info" hidden></div>
             </div>
             <div class="field" style="flex:1;">
               <label>Fecha de venta</label>
@@ -1761,6 +1766,7 @@
         totales.e.manual = null;
         eInit();
       }
+      buscadores[tipo].limpiar();
       // Limpiar anticipo
       const anticipoInput = document.getElementById(`${tipo}-anticipo`);
       if (anticipoInput) anticipoInput.value = '';
@@ -1936,6 +1942,7 @@
       let saved = JSON.parse(localStorage.getItem("Pedidos") || "[]");
       const data = saved[idx];
       if (!data) return;
+      buscadores[data.tipo].limpiar();
       if (data.tipo === 'k') {
         document.getElementById("k-cliente").value = data.cliente || "";
         if (data.telefono && data.telefono.includes(' ')) {
@@ -2084,6 +2091,7 @@
         // Limpiar el formulario
         document.getElementById('vd-cliente').value = '';
         document.getElementById('vd-telefono').value = '';
+        buscadores.vd.limpiar();
         document.getElementById('vd-notas').value = '';
         vdInit();
 
@@ -2099,9 +2107,7 @@
           btn.innerHTML = oldText;
           btn.style.background = ''; // vuelve a CSS original
 
-          if (confirm("Venta registrada. ¿Deseas imprimir el Ticket/PDF ahora?")) {
-            generarTicketPDF(nuevoPedido);
-          }
+          confirmar("Venta registrada\n¿Quieres imprimir el ticket?", "Imprimir").then(si => { if (si) generarTicketPDF(nuevoPedido); });
         }, 1500);
       } catch (e) {
         alert('Error al guardar venta directa en el servidor.');
@@ -2148,6 +2154,107 @@
         container.innerHTML = '<span style="color:var(--brand-red);">No se pudo cargar el historial desde la nube.</span>';
       }
     }
+
+    // ---------- CLIENTES POR TELÉFONO ----------
+    async function elegirPais(select, t) {
+      if (select.value === 'otro') {
+        select.value = '+52';
+        const codigo = (await pedirDato('Código de país\nEscríbelo con el signo +, por ejemplo +54.', '+') || '').replace(/[^\d]/g, '');
+        if (codigo) ponerPais(t, '+' + codigo);
+      }
+      t === 'k' ? kCalc() : eCalc();
+    }
+    function ponerPais(t, codigo) {
+      const select = document.getElementById(t + '-pais');
+      if (![...select.options].some(o => o.value === codigo)) select.add(new Option(codigo, codigo), select.options[select.options.length - 1]);
+      select.value = codigo;
+    }
+
+    // Al escribir el número aparecen los clientes que coinciden; al elegir uno se llenan sus datos
+    // y se ve cuánto ha comprado. El mismo buscador sirve en Venta por kilo, Eventos y Mostrador.
+    const buscadores = {};
+    function activarBuscador(t) {
+      const tel = document.getElementById(t + '-telefono'), nombre = document.getElementById(t + '-cliente');
+      const lista = document.getElementById(t + '-sug'), info = document.getElementById(t + '-info');
+      let opciones = [], marcada = -1, turno = 0, reloj;
+
+      const fechaCorta = f => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const cuantos = c => `${c.pedidos} ${c.pedidos === 1 ? 'pedido' : 'pedidos'}`;
+      const resaltar = (clave, digitos) => {
+        const i = clave.indexOf(digitos);
+        return i < 0 ? escAttr(clave) : `${clave.slice(0, i)}<mark>${digitos}</mark>${clave.slice(i + digitos.length)}`;
+      };
+
+      function cerrar() {
+        lista.hidden = true; marcada = -1;
+        tel.setAttribute('aria-expanded', 'false'); tel.removeAttribute('aria-activedescendant');
+      }
+      function marcar(i) {
+        marcada = (i + opciones.length) % opciones.length;
+        [...lista.children].forEach((el, n) => el.setAttribute('aria-selected', n === marcada));
+        lista.children[marcada].scrollIntoView({ block: 'nearest' });
+        tel.setAttribute('aria-activedescendant', lista.children[marcada].id);
+      }
+      function mostrarInfo(c) {
+        info.innerHTML = `<strong>${escAttr(c.nombre || 'Cliente sin nombre')}</strong>
+          <span>${cuantos(c)}${c.total_comprado ? `, ${dinero(c.total_comprado)} comprado` : ''}</span>
+          <span>${c.ultima_compra ? 'Última compra: ' + fechaCorta(c.ultima_compra) : 'Todavía sin pedidos entregados'}</span>
+          ${c.otros_nombres.length ? `<span>También como ${c.otros_nombres.map(escAttr).join(', ')}</span>` : ''}
+          <details><summary>Ver sus últimos pedidos</summary><ul>${c.recientes.map(r => `<li><b>${fechaCorta(r.fecha) || 'Sin fecha'}</b>
+            <span>${escAttr(r.productos.join(', ') || 'Sin detalle')}${r.estado === 'Entregado' ? '' : ' (por entregar)'}</span>${r.total !== undefined ? `<span>${dinero(r.total)}</span>` : ''}</li>`).join('')}</ul></details>`;
+        info.hidden = false;
+      }
+      function elegir(c) {
+        turno++; clearTimeout(reloj);
+        const lada = /^\s*(\+\d{1,4})\s/.exec(c.telefono || '');
+        if (t !== 'vd') ponerPais(t, lada ? lada[1] : '+52');
+        tel.value = c.clave;
+        if (c.nombre) nombre.value = c.nombre;
+        const dir = document.getElementById(t + '-direccion');
+        if (dir && !dir.value && c.direccion) dir.value = c.direccion;
+        cerrar(); mostrarInfo(c);
+        if (t === 'k') kCalc(); else if (t === 'e') eCalc();
+      }
+      async function buscar() {
+        const mio = ++turno, digitos = tel.value.replace(/\D/g, '').slice(-10);
+        if (digitos.length < 3) return cerrar();
+        try {
+          const res = await fetch('/clientes?telefono=' + digitos, { headers: { 'Authorization': 'Bearer ' + authToken } });
+          if (!res.ok || mio !== turno) return;
+          opciones = await res.json();
+        } catch (e) { return cerrar(); }   // sin conexión: se sigue capturando a mano
+        if (mio !== turno) return;
+        // Número completo y ya registrado: se reconoce solo
+        if (opciones.length === 1 && opciones[0].clave === digitos) {
+          if (!nombre.value.trim()) return elegir(opciones[0]);
+          cerrar(); return mostrarInfo(opciones[0]);
+        }
+        if (!opciones.length || document.activeElement !== tel) return cerrar();
+        lista.innerHTML = opciones.map((c, i) => `<div class="sug" role="option" id="${t}-sug-${i}" data-i="${i}" aria-selected="false">
+          <span class="sug-tel">${resaltar(c.clave, digitos)}</span><span class="sug-nombre">${escAttr(c.nombre || 'Sin nombre')}</span><span class="sug-n">${cuantos(c)}</span></div>`).join('');
+        const recienAbierta = lista.hidden;
+        marcada = -1; lista.hidden = false; lista.scrollTop = 0;
+        // En celular el teclado ocupa media pantalla: se sube el campo para que quepa la lista
+        if (recienAbierta && matchMedia('(max-width: 768px)').matches) window.scrollBy({ top: tel.getBoundingClientRect().top - 90 });
+        tel.setAttribute('aria-expanded', 'true');
+      }
+
+      Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': t + '-sug' }).forEach(([k, v]) => tel.setAttribute(k, v));
+      tel.addEventListener('input', () => { info.hidden = true; clearTimeout(reloj); turno++; reloj = setTimeout(buscar, 180); });
+      tel.addEventListener('keydown', e => {
+        if (lista.hidden) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); marcar(marcada + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); marcar(marcada < 0 ? -1 : marcada - 1); }
+        else if (e.key === 'Enter' && marcada >= 0) { e.preventDefault(); elegir(opciones[marcada]); }
+        else if (e.key === 'Escape') cerrar();
+      });
+      // mousedown evita que el campo pierda el foco (y se cierre la lista) antes del toque
+      lista.addEventListener('mousedown', e => e.preventDefault());
+      lista.addEventListener('click', e => { const el = e.target.closest('.sug'); if (el) { elegir(opciones[el.dataset.i]); tel.blur(); } });
+      tel.addEventListener('blur', cerrar);
+      buscadores[t] = { limpiar() { turno++; clearTimeout(reloj); cerrar(); info.hidden = true; } };
+    }
+    ['k', 'e', 'vd'].forEach(activarBuscador);
 
     // Inicializar todo
     kInit(); eInit();

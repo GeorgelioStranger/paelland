@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Estadísticas - Paella</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -275,8 +275,8 @@
   <script>pintarMenu()</script>
 
   <script>
-    function cerrarSesion() {
-      if (confirm('¿Deseas cerrar tu sesión actual?')) {
+    async function cerrarSesion() {
+      if (await confirmar('¿Cerrar tu sesión?', 'Cerrar sesión')) {
         const token = localStorage.getItem('auth_token');
         fetch('/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).catch(() => {});
         ['auth_token', 'user_role', 'user_name', 'user_id', 'user_permisos'].forEach(k => localStorage.removeItem(k));
@@ -420,14 +420,12 @@
     let userRole = localStorage.getItem(ROLE_KEY);
 
     if (!authToken || !userRole) {
-      alert('Sesión inválida. Inicia sesión en el portal.');
       window.location.href = '/';
       throw new Error('No autenticado');
     }
 
     if (!tienePermiso('verEstadisticas')) {
-      alert('ACCESO DENEGADO \nNo tienes permisos de Administrador para ver las Estadísticas Financieras.');
-      window.location.href = '/cotizador';
+      avisar('No tienes permisos de Administrador para ver las Estadísticas Financieras.').then(() => { window.location.href = '/cotizador'; });
       throw new Error('No tienes permisos');
     }
 

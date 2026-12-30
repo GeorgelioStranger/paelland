@@ -228,7 +228,7 @@
   };
 
   window.gu_eliminar = async function (id, nombre) {
-    if (!confirm(`¿Eliminar al usuario "${nombre}"? Esta acción no se puede deshacer.`)) return;
+    if (!await confirmar(`¿Eliminar al usuario "${nombre}"? Esta acción no se puede deshacer.`, 'Eliminar', true)) return;
     try {
       const res  = await _authFetch(`/usuarios/${id}`, { method: 'DELETE' });
       const data = await res.json();

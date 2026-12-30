@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Conectar con Claude · La Paella</title>
+  <link rel="icon" type="image/png" href="/favicon-32.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tema.css">
+</head>
+
+<body>
+  <main class="pagina-corta">
+    <img src="/logoPaelland.png" alt="La Paella Mérida" width="150">
+    <h1>Pregúntale a Claude</h1>
+    <p>Conecta tu Claude una sola vez y pregúntale por los pedidos desde el celular o la computadora.</p>
+
+    <div class="enlace-mcp">
+      <input type="text" id="enlace" readonly aria-label="Dirección para conectar">
+      <button type="button" class="btn btn-primary" id="copiar">Copiar</button>
+    </div>
+
+    <h2>Cómo conectarlo</h2>
+    <ol>
+      <li>Copia la dirección de arriba.</li>
+      <li>En Claude abre <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Conectores</a> y elige <strong>Add</strong>, luego <strong>Add custom connector</strong>.</li>
+      <li>Pega la dirección, ponle de nombre <strong>La Paella</strong> y deja lo demás como aparece.</li>
+      <li>Toca <strong>Connect</strong> y entra con tu usuario y contraseña de La Paella.</li>
+    </ol>
+
+    <h2>Qué puedes preguntar</h2>
+    <ul>
+      <li>¿Cuántos kilos hay para hoy?</li>
+      <li>¿Qué pedidos faltan por entregar mañana?</li>
+      <li>¿Cuándo fue la última compra del cliente que termina en 4567?</li>
+    </ul>
+    <p class="nota">Claude solo consulta: no puede crear, cambiar ni borrar pedidos. Cada persona necesita su propio usuario; si lo desactivas en Usuarios, también pierde esta conexión.</p>
+    <p class="nota"><a href="/cotizador">Volver al sistema</a></p>
+  </main>
+  <script>
+    const enlace = document.getElementById('enlace'), copiar = document.getElementById('copiar');
+    enlace.value = location.origin + '/mcp';
+    enlace.addEventListener('focus', () => enlace.select());
+    copiar.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(enlace.value); }
+      catch { enlace.select(); document.execCommand('copy'); }
+      copiar.textContent = 'Copiado';
+      setTimeout(() => { copiar.textContent = 'Copiar'; }, 2000);
+    });
+  </script>
+</body>
+
+</html>

@@ -29,3 +29,23 @@ Se corrigió la confusión temporal del `whatsapp-scheduler.js` para los mensaje
 *   Ahora el mensaje comienza con la fecha real del envío en el encabezado (Ej: `Fecha: 5 de mayo de 2026`).
 *   Si hay pedidos, indica claramente: `Pedidos programados para mañana (6 de mayo de 2026):`.
 *   Si no hay pedidos, indica claramente: `No hay pedidos programados para mañana (6 de mayo de 2026).`
+
+---
+
+# Sesión 2026-12-29: hora de entrega, clientes por teléfono, botones en celular y conexión con Claude
+
+Rama `hora-clientes-claude`, creada desde `origin/main` (5652b9c). La rama local `mejoras-mostrador-sueldos` es otro rediseño más antiguo, sin commit: no mezclar.
+
+1. **Editor de pedidos (`Admin.html`)**: ahora se puede cambiar la fecha y la hora de entrega. El servidor ya las aceptaba; faltaban los campos.
+2. **Clientes por teléfono**: un cliente es su número (últimos 10 dígitos), aunque cambien nombre, lada o espacios.
+   * `consultas.js`: `buscarClientes`, `kilosDelDia`, `pedidosDelDia`. Lo usan la página y Claude.
+   * `GET /clientes?telefono=992` (mínimo 3 dígitos). `total_comprado` solo se envía a administradores.
+   * `cotizador1.1.html`: sugerencias al escribir el teléfono en las tres pestañas (`activarBuscador`).
+   * `Admin.html`: la pestaña Clientes y el aviso de inactivos agrupan por número (`claveCliente`).
+3. **Avisos y botones**: `ui.js` trae `avisar`, `confirmar` y `pedirDato` (promesas). No usar `confirm()` ni `prompt()` del navegador; `alert()` ya queda redirigido. En celular todo botón mide al menos 44 px (`tema.css`).
+4. **Conexión con Claude (`conexion-claude.js`)**: servidor MCP de solo lectura en `/mcp`, sin dependencias nuevas.
+   * Entrada con OAuth (`/oauth/*`, `/.well-known/*`) usando los usuarios de La Paella. Solo acepta regresar a claude.ai, claude.com o localhost.
+   * Tokens en la colección `paseclaudes`, guardados como huella. Se revocan al desactivar, borrar o cambiar la contraseña del usuario.
+   * Instrucciones para el equipo en `/conectar-claude`.
+
+**Pendiente de seguridad:** `server.js` contiene la contraseña de la base y la contraseña maestra, y versiones anteriores publicaban ese archivo. El servidor ya lee `MONGO_URI`, `CLAVE_MAESTRA`, `ADMIN_PASSWORD` y `EMPLEADO_PASSWORD` del entorno; falta ponerlas en Render con valores nuevos y luego borrar las que quedan escritas en `server.js`.
